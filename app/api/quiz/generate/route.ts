@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getSessionFromRequest, getPlanLimits } from '@/lib/auth'
+import { getSessionFromRequest, getPlanLimits, getEffectivePlan } from '@/lib/auth'
 import { generateQuizSchema } from '@/lib/validations'
 import { generateQuizFromText, fingerprintQuestion, checkRateLimit } from '@/lib/ai'
 import { apiResponse, apiError } from '@/lib/utils'
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     const subscription = await prisma.userSubscription.findUnique({
       where: { userId: payload.sub },
     })
-    const limits = getPlanLimits(subscription?.plan || 'FREE')
+    const limits = getPlanLimits(getEffectivePlan(subscription))
     const clampedCount = Math.min(questionCount, limits.maxQuestions)
 
     // ── Build text corpus (grounded ONLY in uploaded materials) ─────────────────

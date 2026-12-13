@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getSessionFromRequest, getPlanLimits } from '@/lib/auth'
+import { getSessionFromRequest, getPlanLimits, getEffectivePlan } from '@/lib/auth'
 import { extractTextFromImage, fingerprintFile, isAIConfigured } from '@/lib/ai'
 import { extractPdf, extractDocx, extractPptx } from '@/lib/extract'
 import { apiResponse, apiError } from '@/lib/utils'
@@ -97,8 +97,8 @@ export async function POST(req: NextRequest) {
     const subscription = await prisma.userSubscription.findUnique({
       where: { userId: payload.sub },
     })
-    const limits = getPlanLimits(subscription?.plan || 'FREE')
-    const planName = subscription?.plan || 'FREE'
+    const limits = getPlanLimits(getEffectivePlan(subscription))
+    const planName = getEffectivePlan(subscription)
 
     const existingCount = await prisma.subjectMaterial.count({ where: { subjectId } })
     if (existingCount >= limits.maxUploadsPerSubject) {

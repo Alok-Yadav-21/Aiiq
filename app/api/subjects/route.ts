@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getSessionFromRequest, getPlanLimits } from '@/lib/auth'
+import { getSessionFromRequest, getPlanLimits, getEffectivePlan } from '@/lib/auth'
 import { createSubjectSchema } from '@/lib/validations'
 import { apiResponse, apiError } from '@/lib/utils'
 
@@ -72,12 +72,12 @@ export async function POST(req: NextRequest) {
       where: { userId: payload.sub },
     })
 
-    const limits = getPlanLimits(subscription?.plan || 'FREE')
+    const limits = getPlanLimits(getEffectivePlan(subscription))
     const existingCount = await prisma.subject.count({ where: { creatorId: payload.sub } })
 
     if (existingCount >= limits.maxSubjects) {
       return apiError(
-        `Your ${subscription?.plan || 'FREE'} plan allows ${limits.maxSubjects} subject(s). Upgrade to create more.`,
+        `Your ${getEffectivePlan(subscription)} plan allows ${limits.maxSubjects} subject(s). Upgrade to create more.`,
         403
       )
     }

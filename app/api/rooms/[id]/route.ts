@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getSessionFromRequest, getPlanLimits } from '@/lib/auth'
+import { getSessionFromRequest, getPlanLimits, getEffectivePlan } from '@/lib/auth'
 import { apiResponse, apiError } from '@/lib/utils'
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       const subscription = await prisma.userSubscription.findUnique({
         where: { userId: payload.sub },
       })
-      const limits = getPlanLimits(subscription?.plan || 'FREE')
+      const limits = getPlanLimits(getEffectivePlan(subscription))
 
       if (!limits.canCompete) {
         return apiError('Upgrade to Starter or Pro to join competitive rooms', 403)
