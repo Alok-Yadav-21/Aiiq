@@ -70,21 +70,6 @@ export async function createCheckoutSession(
   })
 }
 
-export async function createPaymentIntent(
-  amount: number,
-  currency: string,
-  customerId: string,
-  metadata: Record<string, string>
-) {
-  return stripe.paymentIntents.create({
-    amount: Math.round(amount * 100),
-    currency,
-    customer: customerId,
-    automatic_payment_methods: { enabled: true },
-    metadata,
-  })
-}
-
 export async function createPortalSession(customerId: string, returnUrl: string) {
   return stripe.billingPortal.sessions.create({
     customer: customerId,
