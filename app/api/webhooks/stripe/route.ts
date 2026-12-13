@@ -32,18 +32,27 @@ export async function POST(req: NextRequest) {
           )
         )
 
+        // Set the plan now rather than waiting for subscription.updated, which
+        // Stripe does not always send after a fresh checkout.
+        const priceId = subscription.items.data[0]?.price.id
+        const plan = priceId === process.env.STRIPE_PRO_PRICE_ID ? 'PRO' :
+                     priceId === process.env.STRIPE_STARTER_PRICE_ID ? 'STARTER' : 'FREE'
+
         await prisma.userSubscription.upsert({
           where: { userId },
           create: {
             userId,
             stripeCustomerId: session.customer as string,
             stripeSubscriptionId: session.subscription as string,
-            plan: 'FREE',
+            stripePriceId: priceId,
+            plan,
             status: subscription.status,
           },
           update: {
             stripeCustomerId: session.customer as string,
             stripeSubscriptionId: session.subscription as string,
+            stripePriceId: priceId,
+            plan,
             status: subscription.status,
           },
         })

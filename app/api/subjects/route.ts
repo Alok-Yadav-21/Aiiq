@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getSessionFromRequest, getPlanLimits } from '@/lib/auth'
+import { getSessionFromRequest, getUserPlan } from '@/lib/auth'
 import { createSubjectSchema } from '@/lib/validations'
 import { apiResponse, apiError } from '@/lib/utils'
 
@@ -68,16 +68,12 @@ export async function POST(req: NextRequest) {
     const parsed = createSubjectSchema.safeParse(body)
     if (!parsed.success) return apiError(parsed.error.errors[0].message, 400)
 
-    const subscription = await prisma.userSubscription.findUnique({
-      where: { userId: payload.sub },
-    })
-
-    const limits = getPlanLimits(subscription?.plan || 'FREE')
+    const { plan: planName, limits } = await getUserPlan(payload.sub)
     const existingCount = await prisma.subject.count({ where: { creatorId: payload.sub } })
 
     if (existingCount >= limits.maxSubjects) {
       return apiError(
-        `Your ${subscription?.plan || 'FREE'} plan allows ${limits.maxSubjects} subject(s). Upgrade to create more.`,
+        `Your ${planName} plan allows ${limits.maxSubjects} subject(s). Upgrade to create more.`,
         403
       )
     }

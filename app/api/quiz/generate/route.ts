@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getSessionFromRequest, getPlanLimits } from '@/lib/auth'
+import { getSessionFromRequest, getUserPlan, checkQuizAttemptLimit } from '@/lib/auth'
 import { generateQuizSchema } from '@/lib/validations'
 import { generateQuizFromText, fingerprintQuestion, checkRateLimit } from '@/lib/ai'
 import { apiResponse, apiError } from '@/lib/utils'
@@ -49,11 +49,11 @@ export async function POST(req: NextRequest) {
 
     if (!subject) return apiError('Subject not found or access denied', 404)
 
-    const subscription = await prisma.userSubscription.findUnique({
-      where: { userId: payload.sub },
-    })
-    const limits = getPlanLimits(subscription?.plan || 'FREE')
+    const { plan: planName, limits } = await getUserPlan(payload.sub)
     const clampedCount = Math.min(questionCount, limits.maxQuestions)
+
+    const attemptError = await checkQuizAttemptLimit(payload.sub, planName, limits)
+    if (attemptError) return apiError(attemptError, 403)
 
     // ── Build text corpus (grounded ONLY in uploaded materials) ─────────────────
     const combinedText = subject.materials

@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import { getSessionFromRequest } from '@/lib/auth'
+import { getSessionFromRequest, getUserPlan } from '@/lib/auth'
 import { apiResponse, apiError } from '@/lib/utils'
 import {
   getLearningStats,
@@ -23,6 +23,19 @@ export async function GET(req: NextRequest) {
       getRecentAttempts(payload.sub, 5),
       getDailyActivity(payload.sub, 14),
     ])
+
+    // The dashboard and sidebar show the headline stats, weakest topics and
+    // recent attempts on every plan. The full breakdown (all topics,
+    // strongest topics, daily activity) is the paid analytics feature.
+    const { limits } = await getUserPlan(payload.sub)
+    if (!limits.analytics) {
+      return apiResponse({
+        stats,
+        weakestTopics: topics.slice(0, 5),
+        recentAttempts: recent,
+        analyticsLocked: true,
+      })
+    }
 
     return apiResponse({
       stats,

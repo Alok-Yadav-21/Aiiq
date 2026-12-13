@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getSessionFromRequest, getPlanLimits } from '@/lib/auth'
+import { getSessionFromRequest, getUserPlan } from '@/lib/auth'
 import { extractTextFromImage, fingerprintFile, isAIConfigured } from '@/lib/ai'
 import { extractPdf, extractDocx, extractPptx } from '@/lib/extract'
 import { apiResponse, apiError } from '@/lib/utils'
@@ -94,11 +94,7 @@ export async function POST(req: NextRequest) {
     if (!subject) return apiError('Subject not found or access denied', 404)
 
     // ── Plan limits ────────────────────────────────────────────────────────────
-    const subscription = await prisma.userSubscription.findUnique({
-      where: { userId: payload.sub },
-    })
-    const limits = getPlanLimits(subscription?.plan || 'FREE')
-    const planName = subscription?.plan || 'FREE'
+    const { plan: planName, limits } = await getUserPlan(payload.sub)
 
     const existingCount = await prisma.subjectMaterial.count({ where: { subjectId } })
     if (existingCount >= limits.maxUploadsPerSubject) {

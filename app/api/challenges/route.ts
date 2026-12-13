@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
-import { getSessionFromRequest } from '@/lib/auth'
+import { getSessionFromRequest, getUserPlan } from '@/lib/auth'
 import { apiResponse, apiError } from '@/lib/utils'
 
 const createSchema = z.object({
@@ -60,6 +60,11 @@ export async function POST(req: NextRequest) {
   try {
     const session = await getSessionFromRequest(req)
     if (!session) return apiError('Unauthorized', 401)
+
+    const { limits } = await getUserPlan(session.sub)
+    if (!limits.canCompete) {
+      return apiError('Upgrade to Starter or Pro to send challenges', 403)
+    }
 
     const body = await req.json()
     const parsed = createSchema.safeParse(body)

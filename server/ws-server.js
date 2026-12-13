@@ -7,6 +7,9 @@
 const { createServer } = require('http')
 const { Server } = require('socket.io')
 const { SignJWT, jwtVerify } = require('jose')
+const { PrismaClient } = require('@prisma/client')
+
+const prisma = new PrismaClient()
 
 const PORT = parseInt(process.env.WS_PORT || '3001', 10)
 const JWT_SECRET = new TextEncoder().encode(
@@ -24,6 +27,7 @@ const ALLOWED_ORIGINS = [
 const rooms = new Map() // roomId → RoomState
 const playerSockets = new Map() // userId → socketId
 const socketPlayers = new Map() // socketId → userId
+const verifiedMembers = new Set() // `${roomId}:${userId}` already verified against the DB
 
 function getRoomState(roomId) {
   if (!rooms.has(roomId)) {
@@ -218,6 +222,26 @@ io.on('connection', (socket) => {
     if (!userId) {
       socket.emit('room:error', { message: 'Authentication required to join a room' })
       return
+    }
+
+    // Only the host and players who joined through POST /api/rooms/:id
+    // (which checks the plan's canCompete) may enter the live room.
+    if (!verifiedMembers.has(`${roomId}:${userId}`)) {
+      try {
+        const dbRoom = await prisma.quizRoom.findUnique({
+          where: { id: roomId },
+          select: { hostId: true, players: { where: { userId }, select: { id: true } } },
+        })
+        if (!dbRoom || (dbRoom.hostId !== userId && dbRoom.players.length === 0)) {
+          socket.emit('room:error', { message: 'Join this room from the Compete page first. Competitive rooms need a Starter or Pro plan.' })
+          return
+        }
+        verifiedMembers.add(`${roomId}:${userId}`)
+      } catch (err) {
+        console.error('[ws] room membership check failed:', err)
+        socket.emit('room:error', { message: 'Could not join the room. Please try again.' })
+        return
+      }
     }
 
     socket.join(roomId)
