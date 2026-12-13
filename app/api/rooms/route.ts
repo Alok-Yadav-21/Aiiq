@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getSessionFromRequest, getPlanLimits, getEffectivePlan } from '@/lib/auth'
+import { getSessionFromRequest, getUserPlan } from '@/lib/auth'
 import { createRoomSchema } from '@/lib/validations'
 import { apiResponse, apiError } from '@/lib/utils'
 
@@ -41,10 +41,7 @@ export async function POST(req: NextRequest) {
     const payload = await getSessionFromRequest(req)
     if (!payload) return apiError('Unauthorized', 401)
 
-    const subscription = await prisma.userSubscription.findUnique({
-      where: { userId: payload.sub },
-    })
-    const limits = getPlanLimits(getEffectivePlan(subscription))
+    const { plan: planName, limits } = await getUserPlan(payload.sub)
 
     if (!limits.canCompete) {
       return apiError('Upgrade to Starter or Pro to create quiz rooms', 403)

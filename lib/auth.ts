@@ -204,3 +204,35 @@ export function getPlanLimits(plan: string) {
 
   return limits[plan as keyof typeof limits] || limits.FREE
 }
+
+/**
+ * The plan a user is entitled to right now, with its limits. Use this instead
+ * of reading userSubscription.plan directly, so a past_due, unpaid or
+ * canceled subscription falls back to FREE limits.
+ */
+export async function getUserPlan(userId: string) {
+  const subscription = await prisma.userSubscription.findUnique({
+    where: { userId },
+    select: { plan: true, status: true },
+  })
+  // A missing status covers plans set by hand (seed data, admin grants).
+  const entitled =
+    !subscription?.status || ENTITLED_SUBSCRIPTION_STATUSES.includes(subscription.status)
+  const plan = subscription && entitled ? subscription.plan : 'FREE'
+  return { plan, limits: getPlanLimits(plan) }
+}
+
+/**
+ * Returns an error message when the user has used up their quiz attempts
+ * (started quiz sessions), or null when they may start another.
+ */
+export async function checkQuizAttemptLimit(
+  userId: string,
+  plan: string,
+  limits: ReturnType<typeof getPlanLimits>
+): Promise<string | null> {
+  if (limits.maxAttempts === Infinity) return null
+  const used = await prisma.quizSession.count({ where: { userId } })
+  if (used < limits.maxAttempts) return null
+  return `Your ${plan} plan includes ${limits.maxAttempts} quiz attempts in total, and you have used them all. Upgrade for unlimited attempts.`
+}

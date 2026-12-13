@@ -31,7 +31,9 @@ export default function SubjectDetailPage() {
   const params = useParams()
   const router = useRouter()
   const { toast } = useToast()
-  const { user } = useAuth()
+  const { user, isPro, isStarter } = useAuth()
+  // Mirrors maxQuestions in getPlanLimits (lib/auth.ts); the server clamps too.
+  const maxQuestions = isPro ? 100 : isStarter ? 50 : 10
   const queryClient = useQueryClient()
 
   const [tab, setTab] = useState<TabId>('material')
@@ -61,7 +63,7 @@ export default function SubjectDetailPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           subjectId: params.id,
-          questionCount: quizConfig.questionCount,
+          questionCount: Math.min(quizConfig.questionCount, maxQuestions),
           difficulty: quizConfig.difficulty,
           questionTypes: quizConfig.types,
         }),
@@ -372,16 +374,21 @@ export default function SubjectDetailPage() {
         <div className="space-y-5">
           <div>
             <label className="text-sm font-medium text-ink-secondary block mb-2">
-              Questions: <span className="font-bold text-gold-700">{quizConfig.questionCount}</span>
+              Questions: <span className="font-bold text-gold-700">{Math.min(quizConfig.questionCount, maxQuestions)}</span>
+              {!isPro && (
+                <span className="text-xs text-ink-faint ml-2">
+                  (up to {maxQuestions} on your plan)
+                </span>
+              )}
             </label>
             <input
-              type="range" min="5" max="50" step="5"
-              value={quizConfig.questionCount}
+              type="range" min="5" max={maxQuestions} step="5"
+              value={Math.min(quizConfig.questionCount, maxQuestions)}
               onChange={(e) => setQuizConfig((c) => ({ ...c, questionCount: Number(e.target.value) }))}
               className="w-full accent-gold-deep"
             />
             <div className="flex justify-between text-xs text-ink-faint mt-1">
-              <span>5</span><span>50</span>
+              <span>5</span><span>{maxQuestions}</span>
             </div>
           </div>
 

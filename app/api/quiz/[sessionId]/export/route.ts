@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getSessionFromRequest } from '@/lib/auth'
+import { getSessionFromRequest, getUserPlan } from '@/lib/auth'
 import { apiError } from '@/lib/utils'
 import { formatDate } from '@/lib/utils'
 
@@ -54,6 +54,12 @@ export async function GET(
     })
 
     if (!attempt) return apiError('No completed attempt found for this session.', 404)
+
+    // AI explanations are a paid feature: leave them out of Free exports.
+    const { limits } = await getUserPlan(payload.sub)
+    if (!limits.aiExplanations) {
+      for (const a of attempt.answers) a.question.explanation = null
+    }
 
     const user = await prisma.user.findUnique({
       where: { id: payload.sub },

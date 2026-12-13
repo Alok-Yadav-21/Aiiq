@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getSessionFromRequest } from '@/lib/auth'
+import { getSessionFromRequest, getUserPlan } from '@/lib/auth'
 import { apiResponse, apiError, calculateScore, getDifficultyMultiplier } from '@/lib/utils'
 import { calculateStreak } from '@/lib/stats'
 
@@ -60,6 +60,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ sess
       })
 
       if (attempt) {
+        // AI explanations are a paid feature.
+        const { limits } = await getUserPlan(payload.sub)
         const correct = attempt.answers.filter((a) => a.isCorrect).length
         const total = attempt.answers.length
         return apiResponse({
@@ -82,7 +84,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ sess
               difficulty: a.question.difficulty,
               selectedAnswer: a.selectedAnswer,
               correctAnswer: a.question.correctAnswer,
-              explanation: a.question.explanation,
+              explanation: limits.aiExplanations ? a.question.explanation : null,
               isCorrect: a.isCorrect,
               pointsEarned: a.pointsEarned,
             })),
@@ -206,6 +208,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ ses
       where: { id: { in: questionIds } },
       data: { usageCount: { increment: 1 } },
     })
+
+    // AI explanations are a paid feature.
+    const { limits } = await getUserPlan(payload.sub)
+    if (!limits.aiExplanations) {
+      for (const a of processedAnswers) a.explanation = null
+    }
 
     const correctCount = processedAnswers.filter((a) => a.isCorrect).length
     const accuracy = Math.round((correctCount / processedAnswers.length) * 100)

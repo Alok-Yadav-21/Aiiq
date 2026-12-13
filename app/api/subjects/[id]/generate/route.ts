@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getSessionFromRequest, getPlanLimits, getEffectivePlan } from '@/lib/auth'
+import { getSessionFromRequest, getUserPlan, checkQuizAttemptLimit } from '@/lib/auth'
 import { apiResponse, apiError } from '@/lib/utils'
 import {
   generateQuizFromText,
@@ -80,9 +80,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return apiError('Upload study material to this subject first — content is generated only from your uploaded files.', 422)
     }
 
-    const subscription = await prisma.userSubscription.findUnique({ where: { userId: payload.sub } })
-    const limits = getPlanLimits(getEffectivePlan(subscription))
+    const { plan: planName, limits } = await getUserPlan(payload.sub)
     const clampedCount = Math.min(questionCount, limits.maxQuestions)
+
+    // MCQ/QA generation starts a quiz session, which counts as an attempt.
+    if (types.includes('MCQ') || types.includes('QA')) {
+      const attemptError = await checkQuizAttemptLimit(payload.sub, planName, limits)
+      if (attemptError) return apiError(attemptError, 403)
+    }
 
     const result: {
       mcqs?: unknown[]
@@ -151,8 +156,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           select: { id: true, questionText: true, questionType: true, options: true, correctAnswer: true, explanation: true, difficulty: true, topicTag: true, timeLimitSeconds: true },
           take: questions.length,
         })
-        result.mcqs = bank.filter((q) => q.questionType === 'MCQ')
-        result.qa = bank.filter((q) => q.questionType === 'SHORT_ANSWER')
+        // AI explanations are a paid feature; Free users get the answer only.
+        const visible = limits.aiExplanations ? bank : bank.map((q) => ({ ...q, explanation: null }))
+        result.mcqs = visible.filter((q) => q.questionType === 'MCQ')
+        result.qa = visible.filter((q) => q.questionType === 'SHORT_ANSWER')
       } else {
         if (wantsMcq) result.mcqs = []
         if (wantsQa) result.qa = []
@@ -162,7 +169,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     // ── Flashcards ──────────────────────────────────────────────────────────────
     if (types.includes('FLASHCARDS')) {
       try {
-        const cards = await generateFlashcards(sourceText, 20)
+        const cards = await generateFlashcards(sourceText, Math.min(20, limits.maxQuestions))
         if (cards.length > 0) {
           await prisma.flashcard.deleteMany({ where: { subjectId, userId: payload.sub } })
           await prisma.flashcard.createMany({
