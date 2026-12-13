@@ -151,6 +151,20 @@ export function clearAuthCookies(res: { cookies: { set: (name: string, value: st
   res.cookies.set('allq_refresh', '', { maxAge: 0, path: '/' })
 }
 
+// Stripe statuses that entitle a user to their paid plan. Anything else
+// (incomplete, past_due, unpaid, canceled, paused, ...) falls back to FREE.
+export const ENTITLED_SUBSCRIPTION_STATUSES = ['active', 'trialing']
+
+export function getEffectivePlan(
+  subscription: { plan: string; status: string | null } | null | undefined
+): 'FREE' | 'STARTER' | 'PRO' {
+  if (!subscription || subscription.plan === 'FREE') return 'FREE'
+  if (!subscription.status || !ENTITLED_SUBSCRIPTION_STATUSES.includes(subscription.status)) {
+    return 'FREE'
+  }
+  return subscription.plan === 'PRO' ? 'PRO' : subscription.plan === 'STARTER' ? 'STARTER' : 'FREE'
+}
+
 export function getPlanLimits(plan: string) {
   const limits = {
     FREE: {
