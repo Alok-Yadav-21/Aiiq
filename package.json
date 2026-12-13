@@ -58,6 +58,7 @@
     "socket.io-client": "^4.7.3",
     "stripe": "^14.10.0",
     "tailwind-merge": "^2.2.0",
+    "three": "^0.171.0",
     "zod": "^3.22.4",
     "zustand": "^4.4.7"
   },
@@ -70,6 +71,7 @@
     "@types/nodemailer": "^6.4.14",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "@types/three": "^0.171.0",
     "autoprefixer": "^10.4.17",
     "cross-env": "^10.1.0",
     "eslint": "^8",
