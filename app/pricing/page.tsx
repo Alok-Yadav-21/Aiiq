@@ -16,7 +16,7 @@ const goldText = {
 
 const FREE_FEATURES = [
   { text: '1 subject', included: true },
-  { text: '1 upload (10 pages max)', included: true },
+  { text: '10 uploads per subject', included: true },
   { text: '10 questions per quiz', included: true },
   { text: '3 quiz attempts total', included: true },
   { text: 'Competitive rooms', included: false },
@@ -27,15 +27,13 @@ const FREE_FEATURES = [
 
 const STARTER_FEATURES = [
   { text: '5 subjects', included: true },
-  { text: '10 uploads per subject', included: true },
+  { text: '50 uploads per subject', included: true },
   { text: '50 questions per quiz', included: true },
   { text: 'Unlimited attempts', included: true },
-  { text: 'View public quiz rooms', included: true },
+  { text: 'Host & join competitive rooms', included: true },
   { text: 'AI explanations for wrong answers', included: true },
   { text: 'Basic analytics dashboard', included: true },
   { text: 'Ad-free experience', included: true },
-  { text: 'Host competitive rooms', included: false },
-  { text: 'Host competitive rooms', included: false },
 ]
 
 const PRO_FEATURES = [

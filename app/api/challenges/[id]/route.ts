@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
-import { getSessionFromRequest } from '@/lib/auth'
+import { getSessionFromRequest, getUserPlan } from '@/lib/auth'
 import { apiResponse, apiError } from '@/lib/utils'
 
 const patchSchema = z.object({
@@ -28,6 +28,14 @@ export async function PATCH(
     if (challenge.receiverId !== session.sub) return apiError('Not authorized', 403)
     if (challenge.status !== 'PENDING') return apiError('Challenge is no longer pending')
     if (challenge.expiresAt < new Date()) return apiError('Challenge has expired')
+
+    // Declining is always allowed; accepting means competing.
+    if (action === 'accept') {
+      const { limits } = await getUserPlan(session.sub)
+      if (!limits.canCompete) {
+        return apiError('Upgrade to Starter or Pro to accept challenges', 403)
+      }
+    }
 
     const updated = await prisma.challenge.update({
       where: { id },

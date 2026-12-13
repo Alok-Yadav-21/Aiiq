@@ -16,7 +16,7 @@ const navItems = [
   { href: '/compete', icon: Swords, label: 'Compete' },
   { href: '/challenges', icon: Target, label: 'Challenges', starterOnly: true },
   { href: '/leaderboard', icon: Trophy, label: 'Leaderboard' },
-  { href: '/analytics', icon: TrendingUp, label: 'Analytics', proOnly: true },
+  { href: '/analytics', icon: TrendingUp, label: 'Analytics', starterOnly: true },
 ]
 
 const bottomItems = [
@@ -54,7 +54,7 @@ export function Sidebar() {
         <nav className="flex-1 space-y-0.5">
           {navItems.map((item) => {
             const isActive = pathname?.startsWith(item.href)
-            const isLocked = (item.proOnly && !isPro) || (item.starterOnly && !isStarter && !isPro)
+            const isLocked = item.starterOnly && !isStarter // isStarter is also true on Pro
 
             return (
               <Link
