@@ -3,11 +3,12 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
-import { LayoutDashboard, BookOpen, Swords, Trophy, TrendingUp } from 'lucide-react'
+import { LayoutDashboard, BookOpen, Swords, Trophy, TrendingUp, ShieldCheck } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 
 const mobileNav = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Home' },
+  { href: '/cyber', icon: ShieldCheck, label: 'Cyber' },
   { href: '/subjects', icon: BookOpen, label: 'Subjects' },
   { href: '/compete', icon: Swords, label: 'Compete' },
   { href: '/leaderboard', icon: Trophy, label: 'Ranks' },
