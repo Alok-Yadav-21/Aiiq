@@ -1,6 +1,6 @@
 /**
  * AIIQ Custom Server
- * Runs Next.js + WebSocket server concurrently
+ * Runs Next.js. Live quiz battles use HTTP polling, so the same code runs on Vercel.
  */
 
 const { createServer } = require('http')
@@ -34,20 +34,6 @@ app.prepare().then(() => {
       console.log(`   App:       http://${hostname}:${port}`)
       console.log(`   Env:       ${dev ? 'development' : 'production'}`)
 
-      // Live quiz rooms need the realtime server. Starting it here means one
-      // command boots the whole product — previously Compete silently failed
-      // because nothing ever ran the websocket server by hand.
-      if (process.env.DISABLE_WS === '1') {
-        console.log('   Realtime:  disabled (DISABLE_WS=1)\n')
-        return
-      }
-      try {
-        require('./server/ws-server.js')
-      } catch (err) {
-        // A missing realtime server must not take the whole app down —
-        // everything except live rooms keeps working without it.
-        console.warn('   Realtime:  failed to start — live rooms unavailable')
-        console.warn(`              ${err.message}\n`)
-      }
+      console.log('   Realtime:  quiz battles poll /api/rooms/:id/state (no socket server needed)\n')
     })
 })

@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { subjectReadableBy } from '@/lib/social'
 import { getSessionFromRequest, getUserPlan, checkQuizAttemptLimit } from '@/lib/auth'
 import { apiResponse, apiError } from '@/lib/utils'
 import {
@@ -65,7 +66,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
     // ── Load subject + materials (grounding source) ─────────────────────────────
     const subject = await prisma.subject.findFirst({
-      where: { id: subjectId, OR: [{ isPublic: true }, { creatorId: payload.sub }] },
+      where: { id: subjectId, OR: subjectReadableBy(payload.sub) },
       include: { materials: { where: { status: 'READY' }, select: { extractedText: true }, take: 20 } },
     })
     if (!subject) return apiError('Subject not found or access denied', 404)

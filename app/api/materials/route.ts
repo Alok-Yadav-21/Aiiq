@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { getSubjectRole, canEditSubject } from '@/lib/social'
 import { getSessionFromRequest, getUserPlan } from '@/lib/auth'
 import { extractTextFromImage, fingerprintFile, isAIConfigured } from '@/lib/ai'
 import { extractPdf, extractDocx, extractPptx } from '@/lib/extract'
@@ -88,10 +89,10 @@ export async function POST(req: NextRequest) {
     }
 
     // ── Subject access check ───────────────────────────────────────────────────
-    const subject = await prisma.subject.findFirst({
-      where: { id: subjectId, creatorId: payload.sub },
-    })
-    if (!subject) return apiError('Subject not found or access denied', 404)
+    // The owner and invited teachers can add materials.
+    if (!canEditSubject(await getSubjectRole(payload.sub, subjectId))) {
+      return apiError('Subject not found or access denied', 404)
+    }
 
     // ── Plan limits ────────────────────────────────────────────────────────────
     const { plan: planName, limits } = await getUserPlan(payload.sub)

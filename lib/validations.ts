@@ -68,6 +68,8 @@ export const createRoomSchema = z.object({
   timeLimitSeconds: z.number().int().min(60).max(3600).default(300),
   eloRequired: z.number().int().min(0).optional(),
   scheduledAt: z.string().datetime().optional(),
+  isPrivate: z.boolean().default(false),
+  teamMode: z.boolean().default(false),
 })
 
 // ─── Challenges ───────────────────────────────────────────────────────────────

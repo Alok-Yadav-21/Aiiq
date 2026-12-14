@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { cn, getRankBadge, formatRelativeTime } from '@/lib/utils'
 import {
   Swords, Trophy, Crown, Clock, CheckCircle, XCircle,
@@ -27,6 +28,7 @@ interface Challenge {
   challenger: { id: string; name: string; profile?: { eloRating: number } }
   challenged: { id: string; name: string; profile?: { eloRating: number } }
   winnerId?: string
+  roomId?: string | null
 }
 
 function ChallengeCard({ challenge, userId, onAccept, onDecline }: {
@@ -127,7 +129,7 @@ function ChallengeCard({ challenge, userId, onAccept, onDecline }: {
 
           {challenge.status === 'ACCEPTED' && (
             <div className="mt-4 pt-4 border-t border-slate-100">
-              <Link href="/compete">
+              <Link href={challenge.roomId ? `/compete/room/${challenge.roomId}` : '/compete'}>
                 <Button size="sm" className="w-full gap-2">
                   <Swords className="h-3.5 w-3.5" /> Play Now
                 </Button>
@@ -144,6 +146,7 @@ export default function ChallengesPage() {
   const { user, isPro, isStarter } = useAuth()
   const { toast } = useToast()
   const queryClient = useQueryClient()
+  const router = useRouter()
   const [filter, setFilter] = useState<'all' | 'incoming' | 'outgoing' | 'completed'>('all')
 
   const canUseChallenge = isPro || isStarter
@@ -170,12 +173,13 @@ export default function ChallengesPage() {
       if (!res.ok) throw new Error(json.error)
       return json.data
     },
-    onSuccess: (_, { action }) => {
+    onSuccess: (data, { action }) => {
       queryClient.invalidateQueries({ queryKey: ['challenges'] })
       toast.success(
         action === 'accept' ? 'Challenge accepted!' : 'Challenge declined',
-        action === 'accept' ? 'Head to Compete to start the match.' : 'The challenge has been declined.'
+        action === 'accept' ? 'Your private duel room is open.' : 'The challenge has been declined.'
       )
+      if (action === 'accept' && data?.roomId) router.push(`/compete/room/${data.roomId}`)
     },
     onError: (err: Error) => {
       toast.error('Failed to respond', err.message)
@@ -231,9 +235,9 @@ export default function ChallengesPage() {
           </h1>
           <p className="text-slate-500 mt-0.5">1v1 direct match challenges</p>
         </div>
-        <Link href="/compete">
+        <Link href="/friends">
           <Button className="gap-2">
-            <Plus className="h-4 w-4" /> Find Opponent
+            <Plus className="h-4 w-4" /> Challenge a friend
           </Button>
         </Link>
       </div>

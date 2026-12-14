@@ -22,14 +22,9 @@ This creates all tables in PostgreSQL. Run this once.
 
 ### 3. Start the App
 
-Terminal 1 — Next.js app:
+Start the app (quiz battles update live by polling, no separate realtime server):
 ```bash
 npm run dev
-```
-
-Terminal 2 — WebSocket server:
-```bash
-node server/ws-server.js
 ```
 
 Open http://localhost:3000
@@ -92,10 +87,7 @@ allq/
 │   └── validations.ts     Zod schemas
 ├── hooks/
 │   ├── useAuth.ts         Auth state (Zustand)
-│   ├── useSocket.ts       Socket.io client hook
 │   └── useToast.ts        Toast notification system
-├── server/
-│   └── ws-server.js       Socket.io WebSocket server (port 3001)
 ├── prisma/
 │   └── schema.prisma      Full database schema (20+ models)
 └── docker-compose.yml     Local PostgreSQL + Redis

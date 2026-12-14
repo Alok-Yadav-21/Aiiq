@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { subjectReadableBy } from '@/lib/social'
 import { getSessionFromRequest, getUserPlan, checkQuizAttemptLimit } from '@/lib/auth'
 import { generateQuizSchema } from '@/lib/validations'
 import { generateQuizFromText, fingerprintQuestion, checkRateLimit } from '@/lib/ai'
@@ -36,7 +37,7 @@ export async function POST(req: NextRequest) {
     const subject = await prisma.subject.findFirst({
       where: {
         id: subjectId,
-        OR: [{ isPublic: true }, { creatorId: payload.sub }],
+        OR: subjectReadableBy(payload.sub),
       },
       include: {
         materials: {

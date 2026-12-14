@@ -12,6 +12,7 @@ const ICON: Record<string, typeof Bell> = {
 }
 function hrefFor(n: { type: string; data?: unknown }): string | null {
   const d = (n.data || {}) as Record<string, string>
+  if (d.href && d.href.startsWith('/')) return d.href
   if (n.type === 'COMPETITION' && d.roomId) return `/compete/room/${d.roomId}`
   return null
 }

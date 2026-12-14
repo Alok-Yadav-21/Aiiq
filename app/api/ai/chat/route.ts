@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { subjectReadableBy } from '@/lib/social'
 import { getSessionFromRequest } from '@/lib/auth'
 import { streamChat, checkRateLimit, type ChatMessage } from '@/lib/ai'
 import { apiError } from '@/lib/utils'
@@ -97,7 +98,7 @@ export async function POST(req: NextRequest) {
       const subject = await prisma.subject.findFirst({
         where: {
           id: targetSubjectId,
-          OR: [{ isPublic: true }, { creatorId: payload.sub }],
+          OR: subjectReadableBy(payload.sub),
         },
         include: {
           materials: {
