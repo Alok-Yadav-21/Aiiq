@@ -118,6 +118,10 @@ model User {
   email         String    @unique
   emailVerified DateTime?
   passwordHash  String?
+  // Login-lockout fields. Already in the live database (added by the security
+  // hardening branch's preview build); kept here so db push doesn't drop them.
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
   name          String?
   image         String?
   role          UserRole  @default(FREE)
