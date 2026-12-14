@@ -12,10 +12,11 @@ import { cn } from '@/lib/utils'
 import {
   ChevronLeft, ChevronRight, Clock, Check, X, Loader2,
   AlertTriangle, RotateCcw, ArrowRight,
+  Volume2,
 } from 'lucide-react'
 import { QuizResults } from './results'
 import { useA11y, adjustTimeLimit } from '@/lib/a11y-store'
-import { notify } from '@/lib/a11y-feedback'
+import { notify, speak, stopSpeaking } from '@/lib/a11y-feedback'
 
 type QuizQuestion = {
   id: string
@@ -77,6 +78,7 @@ export default function QuizPage() {
   const [timeLeft, setTimeLeft] = useState(0)
   const timerMode = useA11y((s) => s.timerMode)
   const deafblind = useA11y((s) => s.deafblind)
+  const autoReadQuiz = useA11y((s) => s.autoReadQuiz)
   const questionStartRef = useRef(Date.now())
   const timeSpentRef = useRef<Record<string, number>>({})
 
@@ -224,6 +226,26 @@ export default function QuizPage() {
     notify(`Question ${index + 1} of ${total}. ${text}${opts}${time}`, 'info', false)
   }, [deafblind, question?.id, result]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Read the question and its options aloud (auto, or on the R key).
+  const readQuestion = useCallback(() => {
+    if (!question) return
+    const text = question.questionText.trim()
+    const opts = question.options
+      ? ' ' + question.options.map((o, i) => `${LETTERS[i]}: ${o}.`).join(' ')
+      : ''
+    speak(`Question ${index + 1}. ${/[.!?]$/.test(text) ? text : text + '.'}${opts}`)
+  }, [question, index])
+
+  useEffect(() => {
+    if (autoReadQuiz && question && !result) readQuestion()
+  }, [autoReadQuiz, question?.id, result]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Stop talking when the quiz ends or you leave the page.
+  useEffect(() => {
+    if (result) stopSpeaking()
+  }, [result])
+  useEffect(() => () => stopSpeaking(), [])
+
   // Announce the score when results arrive.
   useEffect(() => {
     if (!result) return
@@ -249,7 +271,11 @@ export default function QuizPage() {
   useEffect(() => {
     if (!question || result) return
     const handler = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if ((e.key === 'r' || e.key === 'R') && !e.altKey && !e.ctrlKey && !e.metaKey) {
+        readQuestion()
+        return
+      }
       const num = parseInt(e.key, 10)
       if (question.options && num >= 1 && num <= question.options.length) {
         choose(question, question.options[num - 1])
@@ -260,7 +286,7 @@ export default function QuizPage() {
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [question, index, total, goTo, result, choose])
+  }, [question, index, total, goTo, result, choose, readQuestion])
 
   /* ─── Loading / error ─────────────────────────────────────────────────── */
 
@@ -413,6 +439,16 @@ export default function QuizPage() {
                     {question.topicTag}
                   </span>
                 )}
+                <button
+                  type="button"
+                  onClick={readQuestion}
+                  aria-label="Read question aloud (R)"
+                  title="Read aloud (R)"
+                  className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-line-warm px-3 py-1 text-[0.75rem] font-semibold text-ink-secondary hover:bg-gold-50"
+                >
+                  <Volume2 className="h-3.5 w-3.5" aria-hidden />
+                  Read aloud
+                </button>
               </div>
               <p className="text-lg md:text-xl font-semibold text-ink leading-relaxed">
                 {question.questionText}
@@ -473,7 +509,7 @@ export default function QuizPage() {
           </Button>
 
           <span className="text-[0.6875rem] text-ink-faint hidden sm:block">
-            {question.options ? `Press 1–${question.options.length} to answer` : 'Type your answer'}
+            {question.options ? `Press 1–${question.options.length} to answer, R to hear it` : 'Type your answer'}
           </span>
 
           {index < total - 1 ? (

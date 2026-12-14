@@ -1,3 +1,4 @@
+import { SkipLink } from '@/components/a11y/a11y-effects'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import './a11y.css'
@@ -30,7 +31,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
-const A11Y_BOOT = `try{var s=(JSON.parse(localStorage.getItem('aiiq:a11y'))||{}).state||{};var c=document.documentElement.classList;var d=s.theme==='dark'||(s.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)c.add('a11y-dark');if(s.highContrast)c.add('a11y-contrast');if(s.colourBlind)c.add('a11y-colourblind');if(s.dyslexia)c.add('a11y-dyslexia');if(s.reduceMotion)c.add('a11y-reduce-motion');if(s.deafblind)c.add('a11y-deafblind');if(s.textScale&&s.textScale!==100){document.documentElement.style.fontSize=s.textScale+'%';if(s.textScale>=150)document.documentElement.setAttribute('data-a11y-large','')}}catch(e){}`
+const A11Y_BOOT = `try{var s=(JSON.parse(localStorage.getItem('aiiq:a11y'))||{}).state||{};var c=document.documentElement.classList;var d=s.theme==='dark'||(s.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)c.add('a11y-dark');if(s.highContrast)c.add('a11y-contrast');if(s.colourBlind)c.add('a11y-colourblind');if(s.dyslexia)c.add('a11y-dyslexia');if(s.reduceMotion)c.add('a11y-reduce-motion');if(s.deafblind)c.add('a11y-deafblind');if(s.highlightLinks)c.add('a11y-links');if(s.bigCursor)c.add('a11y-big-cursor');if(s.textSpacing&&s.textSpacing!=='normal')document.documentElement.setAttribute('data-a11y-spacing',s.textSpacing);if(s.colourFilter&&s.colourFilter!=='none')document.documentElement.setAttribute('data-a11y-filter',s.colourFilter);if(s.textScale&&s.textScale!==100){document.documentElement.style.fontSize=s.textScale+'%';if(s.textScale>=150)document.documentElement.setAttribute('data-a11y-large','')}}catch(e){}`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: A11Y_BOOT }} />
       </head>
       <body className="antialiased">
+        <SkipLink />
         <Providers>{children}</Providers>
       </body>
     </html>

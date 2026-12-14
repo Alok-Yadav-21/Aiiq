@@ -405,3 +405,89 @@ html[data-a11y-large] .flex.overflow-x-auto {
   flex-wrap: wrap;
   overflow-x: visible;
 }
+
+/* ─── Skip link: hidden until a keyboard user tabs to it ───────────────── */
+.a11y-skip {
+  position: fixed;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 200;
+  padding: 0.75rem 1.25rem;
+  border-radius: 9999px;
+  background: rgb(var(--ink-rgb));
+  color: rgb(var(--white-rgb));
+  font-weight: 700;
+  font-size: 0.9375rem;
+  transition: top 0.15s;
+}
+.a11y-skip:focus {
+  top: 0.75rem;
+  outline: 3px solid rgb(var(--gold-600-rgb));
+  outline-offset: 2px;
+}
+
+/* ─── Text spacing (WCAG 1.4.12) ───────────────────────────────────────── */
+html[data-a11y-spacing='wide'] body {
+  letter-spacing: 0.04em;
+  word-spacing: 0.1em;
+}
+html[data-a11y-spacing='wide'] :is(p, li, dd, label, td, blockquote) {
+  line-height: 1.75 !important;
+}
+html[data-a11y-spacing='wider'] body {
+  letter-spacing: 0.12em;
+  word-spacing: 0.16em;
+}
+html[data-a11y-spacing='wider'] :is(p, li, dd, label, td, blockquote) {
+  line-height: 2 !important;
+}
+html[data-a11y-spacing='wider'] p {
+  margin-bottom: 0.75em;
+}
+html[data-a11y-spacing='wider'] p:last-child {
+  margin-bottom: 0;
+}
+html[data-a11y-spacing] :is(h1, h2, h3, .display) {
+  letter-spacing: 0.01em !important;
+}
+
+/* ─── Colour strength (filter on the root keeps fixed elements in place) ─ */
+html[data-a11y-filter='muted'] {
+  filter: saturate(0.45) contrast(0.95);
+}
+html[data-a11y-filter='greyscale'] {
+  filter: grayscale(1);
+}
+
+/* ─── Highlight links and buttons ──────────────────────────────────────── */
+html.a11y-links a {
+  text-decoration: underline !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 3px;
+}
+html.a11y-links :is(button, [role='button'], a.btn-pill, select, input, textarea):not([role='switch']):not(.a11y-skip) {
+  outline: 2px solid rgb(var(--gold-600-rgb) / 0.85);
+  outline-offset: 2px;
+}
+html.a11y-links :focus-visible {
+  outline: 4px solid rgb(var(--ink-rgb)) !important;
+  outline-offset: 3px !important;
+}
+
+/* ─── Big cursor and bigger tap areas ──────────────────────────────────── */
+html.a11y-big-cursor,
+html.a11y-big-cursor * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 11.5-6.6.9 3.8 7.4-2.9 1.4-3.7-7.5L4 20z' fill='%23111' stroke='%23fff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 8 4, auto !important;
+}
+html.a11y-big-cursor :is(a, button, [role='button'], [role='switch'], [role='radio'], summary, label, select),
+html.a11y-big-cursor :is(a, button, [role='button'], [role='switch'], [role='radio'], summary, label, select) * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 11.5-6.6.9 3.8 7.4-2.9 1.4-3.7-7.5L4 20z' fill='%23a9774b' stroke='%23fff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 8 4, pointer !important;
+}
+html.a11y-big-cursor :is(input[type='text'], input[type='email'], input[type='password'], input[type='search'], textarea) {
+  cursor: text !important;
+}
+html.a11y-big-cursor button:not([role='switch']):not(.a11y-skip),
+html.a11y-big-cursor [role='button'] {
+  min-height: 44px;
+  min-width: 44px;
+}

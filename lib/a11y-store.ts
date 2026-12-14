@@ -8,7 +8,9 @@ import { persist } from 'zustand/middleware'
 
 export type ThemeChoice = 'light' | 'dark' | 'system'
 export type TimerMode = 'standard' | 'extra' | 'double' | 'off'
-export type ProfileId = 'lowVision' | 'dyslexia' | 'colourBlind' | 'calm' | 'deafblind'
+export type TextSpacing = 'normal' | 'wide' | 'wider'
+export type ColourFilter = 'none' | 'muted' | 'greyscale'
+export type ProfileId = 'lowVision' | 'dyslexia' | 'colourBlind' | 'calm' | 'motor' | 'deafblind'
 
 export interface A11ySettings {
   textScale: number // percent, 80–200
@@ -26,6 +28,13 @@ export interface A11ySettings {
   deafblind: boolean
   haptics: boolean
   visualAlerts: boolean
+  /* Added Dec 2026 */
+  textSpacing: TextSpacing // line, letter and word spacing (WCAG 1.4.12)
+  highlightLinks: boolean // underline + outline every link and button
+  bigCursor: boolean
+  colourFilter: ColourFilter // calmer colours for light sensitivity / autism
+  autoReadQuiz: boolean // speak each quiz question and its options
+  speakSelection: boolean // read out any text you select
 }
 
 export const A11Y_DEFAULTS: A11ySettings = {
@@ -42,6 +51,12 @@ export const A11Y_DEFAULTS: A11ySettings = {
   deafblind: false,
   haptics: false,
   visualAlerts: false,
+  textSpacing: 'normal',
+  highlightLinks: false,
+  bigCursor: false,
+  colourFilter: 'none',
+  autoReadQuiz: false,
+  speakSelection: false,
 }
 
 export const PROFILES: Record<
@@ -50,13 +65,13 @@ export const PROFILES: Record<
 > = {
   lowVision: {
     label: 'Low vision',
-    description: 'Larger text and high contrast',
-    settings: { textScale: 150, highContrast: true },
+    description: 'Larger text, high contrast, big cursor',
+    settings: { textScale: 150, highContrast: true, bigCursor: true, highlightLinks: true },
   },
   dyslexia: {
     label: 'Dyslexia',
     description: 'Clear font, reading guide, extra time',
-    settings: { dyslexia: true, readingGuide: true, timerMode: 'extra' },
+    settings: { dyslexia: true, readingGuide: true, timerMode: 'extra', speakSelection: true },
   },
   colourBlind: {
     label: 'Colour-blind',
@@ -65,8 +80,13 @@ export const PROFILES: Record<
   },
   calm: {
     label: 'Calm & focus',
-    description: 'No motion, no timer, dark theme',
-    settings: { theme: 'dark', reduceMotion: true, timerMode: 'off' },
+    description: 'No motion, no timer, softer colours',
+    settings: { theme: 'dark', reduceMotion: true, timerMode: 'off', colourFilter: 'muted' },
+  },
+  motor: {
+    label: 'Motor & tremor',
+    description: 'Bigger buttons and cursor, double time',
+    settings: { bigCursor: true, highlightLinks: true, textSpacing: 'wide', timerMode: 'double' },
   },
   deafblind: {
     label: 'Deafblind',

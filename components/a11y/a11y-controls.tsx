@@ -1,6 +1,6 @@
 'use client'
 
-import { Glasses, BookOpenText, Palette, Leaf, Hand, Minus, Plus, Volume2, TextSelect, Square, Sun, Moon } from 'lucide-react'
+import { Glasses, BookOpenText, Palette, Leaf, Hand, Minus, Plus, Volume2, TextSelect, Square, Sun, Moon, MousePointerClick } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   useA11y,
@@ -10,6 +10,8 @@ import {
   type ThemeChoice,
   type TimerMode,
   type A11ySettings,
+  type TextSpacing,
+  type ColourFilter,
 } from '@/lib/a11y-store'
 import { speak, stopSpeaking, pageText, speechSupported, notify } from '@/lib/a11y-feedback'
 import { useEffect, useState } from 'react'
@@ -22,6 +24,7 @@ const PROFILE_ICONS: Record<ProfileId, typeof Glasses> = {
   dyslexia: BookOpenText,
   colourBlind: Palette,
   calm: Leaf,
+  motor: MousePointerClick,
   deafblind: Hand,
 }
 
@@ -130,7 +133,6 @@ export function ProfileGrid() {
             }}
             className={cn(
               'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
-              id === 'deafblind' && 'col-span-2',
               on ? 'border-gold-600 bg-gold-50' : 'border-line-warm bg-white hover:bg-gold-50/60',
             )}
           >
@@ -305,6 +307,18 @@ const TIMERS: { value: TimerMode; label: string }[] = [
   { value: 'off', label: 'No timer' },
 ]
 
+const SPACINGS: { value: TextSpacing; label: string }[] = [
+  { value: 'normal', label: 'Normal' },
+  { value: 'wide', label: 'Wide' },
+  { value: 'wider', label: 'Extra wide' },
+]
+
+const FILTERS: { value: ColourFilter; label: string }[] = [
+  { value: 'none', label: 'Full colour' },
+  { value: 'muted', label: 'Softer' },
+  { value: 'greyscale', label: 'Grey' },
+]
+
 const SPEEDS: { value: number; label: string }[] = [
   { value: 0.75, label: 'Slow' },
   { value: 1, label: 'Normal' },
@@ -349,6 +363,21 @@ export function A11ySettingsSections({ explain = false }: { explain?: boolean })
         <Row label="Colour-blind mode" explain={ex('Right and wrong answers use blue and orange instead of green and red.')}>
           <Switch label="Colour-blind mode" checked={s.colourBlind} onChange={(v) => set({ colourBlind: v })} />
         </Row>
+        <div className="py-2.5">
+          <span className="mb-2 block text-[0.8438rem] font-medium text-ink">Colour strength</span>
+          <Segmented name="Colour strength" value={s.colourFilter} options={FILTERS} onChange={(v) => set({ colourFilter: v })} />
+          {explain && (
+            <p className="mt-1 text-[0.75rem] leading-relaxed text-ink-muted">
+              Softer tones down bright colours, which helps with light sensitivity, migraines and sensory overload. Grey removes colour completely.
+            </p>
+          )}
+        </div>
+        <Row label="Highlight links & buttons" explain={ex('Underlines every link and draws an outline round every button, so you can see what can be tapped.')}>
+          <Switch label="Highlight links and buttons" checked={s.highlightLinks} onChange={(v) => set({ highlightLinks: v })} />
+        </Row>
+        <Row label="Big cursor" explain={ex('A large black-and-white mouse pointer that is easy to find on screen. Buttons also get bigger tap areas.')}>
+          <Switch label="Big cursor" checked={s.bigCursor} onChange={(v) => set({ bigCursor: v })} />
+        </Row>
       </section>
 
       <section>
@@ -356,8 +385,23 @@ export function A11ySettingsSections({ explain = false }: { explain?: boolean })
         <Row label="Dyslexia-friendly text" explain={ex('Uses the Lexend font with wider letter, word and line spacing, and no all-caps labels.')}>
           <Switch label="Dyslexia-friendly text" checked={s.dyslexia} onChange={(v) => set({ dyslexia: v })} />
         </Row>
+        <div className="py-2.5">
+          <span className="mb-2 block text-[0.8438rem] font-medium text-ink">Text spacing</span>
+          <Segmented name="Text spacing" value={s.textSpacing} options={SPACINGS} onChange={(v) => set({ textSpacing: v })} />
+          {explain && (
+            <p className="mt-1 text-[0.75rem] leading-relaxed text-ink-muted">
+              More space between lines, letters, words and paragraphs makes long text easier to follow.
+            </p>
+          )}
+        </div>
         <Row label="Reading guide" explain={ex('Dims the page except a clear band that follows your pointer, to help you keep your place.')}>
           <Switch label="Reading guide" checked={s.readingGuide} onChange={(v) => set({ readingGuide: v })} />
+        </Row>
+        <Row label="Read quiz questions aloud" explain={ex('In practice quizzes each new question and its answer options are spoken. Press R in a quiz to hear the question again.')}>
+          <Switch label="Read quiz questions aloud" checked={s.autoReadQuiz} onChange={(v) => set({ autoReadQuiz: v })} />
+        </Row>
+        <Row label="Read selected text" explain={ex('Select any words on a page (drag, or press and hold on a phone) and they are read out.')}>
+          <Switch label="Read selected text" checked={s.speakSelection} onChange={(v) => set({ speakSelection: v })} />
         </Row>
         <Row label="Read-aloud volume">
           <Stepper
@@ -410,5 +454,39 @@ export function A11ySettingsSections({ explain = false }: { explain?: boolean })
         </Row>
       </section>
     </div>
+  )
+}
+
+const SHORTCUTS: [string[], string][] = [
+  [['Alt', 'A'], 'Open or close accessibility options'],
+  [['Tab'], 'Move to the next link or button'],
+  [['Enter'], 'Skip to main content (first Tab on a page)'],
+  [['1', '–', '6'], 'Choose an answer in a quiz'],
+  [['←', '→'], 'Previous / next question'],
+  [['R'], 'Read the quiz question aloud'],
+  [['Esc'], 'Close this panel or a dialog'],
+]
+
+/** Keyboard shortcuts, for people who don't use a mouse. */
+export function ShortcutList() {
+  return (
+    <dl className="space-y-1.5">
+      {SHORTCUTS.map(([keys, what]) => (
+        <div key={what} className="flex items-center justify-between gap-3 text-[0.8125rem]">
+          <dt className="flex flex-shrink-0 items-center gap-1">
+            {keys.map((k) =>
+              k === '–' ? (
+                <span key={k} className="text-ink-muted">–</span>
+              ) : (
+                <kbd key={k} className="rounded border border-line-warm bg-gold-50 px-1.5 py-0.5 font-sans text-[0.6875rem] font-semibold text-ink">
+                  {k}
+                </kbd>
+              ),
+            )}
+          </dt>
+          <dd className="min-w-0 text-right text-ink-secondary">{what}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }

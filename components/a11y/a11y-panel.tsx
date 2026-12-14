@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { Accessibility, X, RotateCcw } from 'lucide-react'
 import { useA11y } from '@/lib/a11y-store'
-import { A11ySettingsSections, ProfileGrid, ReadAloudButtons, SectionLabel, LightDarkChoice } from './a11y-controls'
+import { A11ySettingsSections, ProfileGrid, ReadAloudButtons, SectionLabel, LightDarkChoice, ShortcutList } from './a11y-controls'
 
 /* Floating accessibility button (bottom-left on every page) and its panel. */
 export function A11yPanel() {
@@ -93,6 +93,12 @@ export function A11yPanel() {
               <ProfileGrid />
             </section>
             <A11ySettingsSections />
+            <details className="group rounded-xl border border-line-warm px-4 py-3">
+              <summary className="cursor-pointer text-[0.8438rem] font-semibold text-ink">Keyboard shortcuts</summary>
+              <div className="mt-3">
+                <ShortcutList />
+              </div>
+            </details>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line-warm px-5 py-3 text-[0.75rem]">
