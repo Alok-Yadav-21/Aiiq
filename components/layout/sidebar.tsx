@@ -7,12 +7,13 @@ import { cn } from '@/lib/utils'
 import { useAuth } from '@/hooks/useAuth'
 import {
   LayoutDashboard, BookOpen, Swords, Settings, Trophy,
-  TrendingUp, Plus, Target, Bell, Lock, Flame, Users,
+  TrendingUp, Plus, Target, Bell, Lock, Flame, Users, ShieldCheck,
 } from 'lucide-react'
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/subjects', icon: BookOpen, label: 'My subjects' },
+  { href: '/cyber', icon: ShieldCheck, label: 'Cyber security' },
   { href: '/compete', icon: Swords, label: 'Compete' },
   { href: '/friends', icon: Users, label: 'Friends' },
   { href: '/challenges', icon: Target, label: 'Challenges', starterOnly: true },
