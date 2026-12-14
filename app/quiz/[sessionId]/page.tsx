@@ -14,6 +14,8 @@ import {
   AlertTriangle, RotateCcw, ArrowRight,
 } from 'lucide-react'
 import { QuizResults } from './results'
+import { useA11y, adjustTimeLimit } from '@/lib/a11y-store'
+import { notify } from '@/lib/a11y-feedback'
 
 type QuizQuestion = {
   id: string
@@ -73,6 +75,8 @@ export default function QuizPage() {
   const [restored, setRestored] = useState(false)
 
   const [timeLeft, setTimeLeft] = useState(0)
+  const timerMode = useA11y((s) => s.timerMode)
+  const deafblind = useA11y((s) => s.deafblind)
   const questionStartRef = useRef(Date.now())
   const timeSpentRef = useRef<Record<string, number>>({})
 
@@ -89,6 +93,8 @@ export default function QuizPage() {
 
   const questions: QuizQuestion[] = data?.questions ?? []
   const question = questions[index]
+  // Per-question limit after the user's accessibility timer choice (null = no timer).
+  const limit = question ? adjustTimeLimit(question.timeLimitSeconds, timerMode) : null
   const total = questions.length
   const answeredCount = Object.keys(answers).length
 
@@ -123,9 +129,9 @@ export default function QuizPage() {
     if (!question) return
     timeSpentRef.current[question.id] = Math.min(
       Date.now() - questionStartRef.current,
-      question.timeLimitSeconds * 1000,
+      (limit ?? question.timeLimitSeconds) * 1000,
     )
-  }, [question])
+  }, [question, limit])
 
   const goTo = useCallback(
     (next: number) => {
@@ -181,12 +187,15 @@ export default function QuizPage() {
   // previously the timer hit zero and simply sat there doing nothing.
   useEffect(() => {
     if (!question || result) return
-    setTimeLeft(question.timeLimitSeconds)
     questionStartRef.current = Date.now()
+    if (limit === null) return // "No timer" accessibility setting
+    setTimeLeft(limit)
 
     const id = setInterval(() => {
       setTimeLeft((prev) => {
+        if (prev === 11) notify('10 seconds left on this question', 'warning')
         if (prev <= 1) {
+          notify("Time's up. Moving on.", 'warning')
           clearInterval(id)
           if (index < total - 1) {
             setIndex((i) => i + 1)
@@ -201,7 +210,40 @@ export default function QuizPage() {
 
     return () => clearInterval(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [question?.id, result])
+  }, [question?.id, result, limit])
+
+  // Deafblind mode: read each new question and its options out as text so a
+  // screen reader or braille display gets it without hunting through the page.
+  useEffect(() => {
+    if (!deafblind || !question || result) return
+    const opts = question.options
+      ? ' Options: ' + question.options.map((o, i) => `${LETTERS[i]}, ${o}`).join('. ') + '.'
+      : ' Type your answer.'
+    const time = limit === null ? '' : ` You have ${limit} seconds.`
+    const text = /[.!?]$/.test(question.questionText.trim()) ? question.questionText.trim() : `${question.questionText.trim()}.`
+    notify(`Question ${index + 1} of ${total}. ${text}${opts}${time}`, 'info', false)
+  }, [deafblind, question?.id, result]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Announce the score when results arrive.
+  useEffect(() => {
+    if (!result) return
+    const pct = Math.round(result.accuracy ?? 0)
+    notify(
+      `Quiz complete. ${result.correctAnswers ?? 0} of ${result.totalQuestions ?? total} correct, ${pct} percent.`,
+      pct >= 50 ? 'success' : 'danger',
+    )
+  }, [result]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const choose = useCallback(
+    (q: QuizQuestion, option: string) => {
+      setAnswers((prev) => ({ ...prev, [q.id]: option }))
+      if (deafblind) {
+        const i = q.options?.indexOf(option) ?? -1
+        notify(`Selected ${i >= 0 ? LETTERS[i] + ', ' : ''}${option}`, 'info', false)
+      }
+    },
+    [deafblind],
+  )
 
   // Keyboard: 1–6 select an option, arrows navigate.
   useEffect(() => {
@@ -210,7 +252,7 @@ export default function QuizPage() {
       if (e.target instanceof HTMLInputElement) return
       const num = parseInt(e.key, 10)
       if (question.options && num >= 1 && num <= question.options.length) {
-        setAnswers((prev) => ({ ...prev, [question.id]: question.options![num - 1] }))
+        choose(question, question.options[num - 1])
         return
       }
       if (e.key === 'ArrowRight' && index < total - 1) goTo(index + 1)
@@ -218,7 +260,7 @@ export default function QuizPage() {
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [question, index, total, goTo, result])
+  }, [question, index, total, goTo, result, choose])
 
   /* ─── Loading / error ─────────────────────────────────────────────────── */
 
@@ -279,8 +321,8 @@ export default function QuizPage() {
   /* ─── Active quiz ─────────────────────────────────────────────────────── */
 
   const progress = ((index + 1) / total) * 100
-  const timerPct = (timeLeft / question.timeLimitSeconds) * 100
-  const urgent = timerPct < 33
+  const timerPct = limit ? (timeLeft / limit) * 100 : 100
+  const urgent = limit !== null && timerPct < 33
   const isAnswered = !!answers[question.id]
 
   return (
@@ -304,8 +346,8 @@ export default function QuizPage() {
                   : 'text-ink-secondary border-line-warm bg-white',
               )}
             >
-              <Clock className="h-3.5 w-3.5" />
-              {timeLeft}s
+              <Clock className="h-3.5 w-3.5" aria-hidden />
+              {limit === null ? 'No timer' : `${timeLeft}s`}
             </span>
             <button
               onClick={() => setConfirmExit(true)}
@@ -385,7 +427,9 @@ export default function QuizPage() {
                   return (
                     <button
                       key={option}
-                      onClick={() => setAnswers((prev) => ({ ...prev, [question.id]: option }))}
+                      onClick={() => choose(question, option)}
+                      aria-pressed={selected}
+                      aria-label={`${LETTERS[i]}: ${option}`}
                       className={cn(
                         'w-full text-left rounded-xl px-4 py-3.5 text-sm font-medium transition-all border group',
                         selected

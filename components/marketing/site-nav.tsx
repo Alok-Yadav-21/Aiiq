@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { ThemeToggle } from '@/components/a11y/theme-toggle'
 
 const links = [
   { href: '/', label: 'Home' },
@@ -45,6 +46,7 @@ export function SiteNav() {
         </div>
 
         <div className="flex items-center gap-4 sm:gap-5">
+          <ThemeToggle />
           <Link
             href="/login"
             className="hidden sm:inline label-eyebrow text-ink hover:opacity-50 transition-opacity"

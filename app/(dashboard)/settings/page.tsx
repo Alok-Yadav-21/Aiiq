@@ -2,7 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { ProfileGrid, ReadAloudButtons, A11ySettingsSections, SectionLabel } from '@/components/a11y/a11y-controls'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import { Button } from '@/components/ui/button'
@@ -13,7 +14,7 @@ import { PLANS } from '@/lib/stripe'
 import { motion } from 'framer-motion'
 import {
   User, CreditCard, Shield, Bell, Palette,
-  Crown, LogOut, AlertTriangle, CheckCircle, Zap
+  Crown, LogOut, AlertTriangle, CheckCircle, Zap, Accessibility
 } from 'lucide-react'
 
 const tabs = [
@@ -21,6 +22,7 @@ const tabs = [
   { id: 'subscription', label: 'Subscription', icon: CreditCard },
   { id: 'security', label: 'Security', icon: Shield },
   { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'accessibility', label: 'Accessibility', icon: Accessibility },
 ]
 
 export default function SettingsPage() {
@@ -39,6 +41,12 @@ export default function SettingsPage() {
   const { user, logout, isPro, isStarter } = useAuth()
   const { toast } = useToast()
   const [activeTab, setActiveTab] = useState('profile')
+  // Deep link: /settings?tab=accessibility (used by the accessibility panel).
+  // Read on mount and on every in-app navigation to this page.
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tab')
+    if (t && tabs.some((x) => x.id === t)) setActiveTab(t)
+  }, [])
   const [saving, setSaving] = useState(false)
   const [name, setName] = useState(user?.name || '')
 
@@ -313,6 +321,37 @@ export default function SettingsPage() {
                     ))}
                   </div>
                   <Button className="mt-4">Save Preferences</Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+
+          {activeTab === 'accessibility' && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Accessibility</CardTitle>
+                  <CardDescription>
+                    These settings are saved on this device and work on every page, signed in or not.
+                    Open the quick panel anywhere with the round button at the bottom left or Alt + A.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <section>
+                    <SectionLabel>Read aloud</SectionLabel>
+                    <ReadAloudButtons />
+                  </section>
+                  <section>
+                    <SectionLabel>Quick profiles</SectionLabel>
+                    <ProfileGrid />
+                    <p className="mt-2 text-[12px] leading-relaxed text-ink-muted">
+                      A profile switches on a group of settings at once. Tap it again to turn those settings back off.
+                      The Deafblind profile is built for people who use a screen magnifier or a refreshable braille display:
+                      very large high-contrast text, no timer or motion, every quiz event announced as text, and vibration
+                      and screen-edge flashes instead of sound.
+                    </p>
+                  </section>
+                  <A11ySettingsSections explain />
                 </CardContent>
               </Card>
             </motion.div>

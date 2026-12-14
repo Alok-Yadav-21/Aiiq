@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const LAST_UPDATED = 'June 11, 2025'
 
 const Label = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-[11px] font-semibold tracking-[0.28em] text-[#9a8260]">{children}</p>
+  <p className="text-[11px] font-semibold tracking-[0.28em] text-gold-700">{children}</p>
 )
 
 function Section({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
@@ -18,9 +18,9 @@ function Section({ n, title, children }: { n: string; title: string; children: R
     <section>
       <div className="flex items-baseline gap-3 mb-3">
         <span className="text-sm font-black tabular-nums" style={{ background: 'linear-gradient(135deg,#cda06f,#9c6d44)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>{n}</span>
-        <h2 className="text-lg font-bold text-[#111]">{title}</h2>
+        <h2 className="text-lg font-bold text-ink">{title}</h2>
       </div>
-      <div className="rounded-2xl border border-black/[0.07] bg-white/70 p-6 text-[13px] leading-relaxed text-[#555] space-y-3">
+      <div className="rounded-2xl border border-black/[0.07] bg-white/70 p-6 text-[13px] leading-relaxed text-ink-secondary space-y-3">
         {children}
       </div>
     </section>
@@ -35,7 +35,7 @@ export default function TermsPage() {
         <section className="px-7 sm:px-12 pt-16 sm:pt-20 pb-12 text-center">
           <Label>LEGAL</Label>
           <h1 className="mt-4 text-4xl sm:text-5xl font-black tracking-tight">Terms of Service</h1>
-          <p className="mt-4 text-[13px] text-[#8b8b87]">Last updated: {LAST_UPDATED}</p>
+          <p className="mt-4 text-[13px] text-ink-muted">Last updated: {LAST_UPDATED}</p>
         </section>
 
         {/* ── BODY ── */}
@@ -49,7 +49,7 @@ export default function TermsPage() {
           <Section n="02" title="Use of Service">
             <p>AIIQ grants you a limited, non-exclusive, non-transferable licence to access and use the Platform for personal, educational, and competitive purposes in accordance with these Terms.</p>
             <p>You are responsible for maintaining the confidentiality of your account credentials and for all activity that occurs under your account. You must notify us immediately at{' '}
-              <a href="mailto:security@aiiq.app" className="font-semibold hover:underline" style={{ color: '#9c6d44' }}>security@aiiq.app</a>{' '}of any unauthorised use of your account.</p>
+              <a href="mailto:security@aiiq.app" className="font-semibold hover:underline" style={{ color: 'rgb(var(--gold-deep-rgb))' }}>security@aiiq.app</a>{' '}of any unauthorised use of your account.</p>
             <p>AIIQ uses AI to generate quiz questions from materials you upload. You acknowledge that AI-generated content may contain inaccuracies, and AIIQ is not liable for errors in generated questions or explanations.</p>
           </Section>
 
@@ -92,7 +92,7 @@ export default function TermsPage() {
             <p>These Terms are governed by and construed in accordance with the laws of England and Wales. Any disputes arising from these Terms shall be subject to the exclusive jurisdiction of the courts of England and Wales.</p>
             <p>If any provision of these Terms is found to be unenforceable, the remaining provisions shall continue in full force and effect.</p>
             <p>For any questions about these Terms, please contact us at{' '}
-              <a href="mailto:legal@aiiq.app" className="font-semibold hover:underline" style={{ color: '#9c6d44' }}>legal@aiiq.app</a>.</p>
+              <a href="mailto:legal@aiiq.app" className="font-semibold hover:underline" style={{ color: 'rgb(var(--gold-deep-rgb))' }}>legal@aiiq.app</a>.</p>
           </Section>
         </div>
 

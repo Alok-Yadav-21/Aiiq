@@ -19,7 +19,7 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="antialiased bg-[#e4e3e0] min-h-screen flex items-center justify-center p-6">
+      <body className="antialiased bg-canvas min-h-screen flex items-center justify-center p-6">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-1/4 left-1/3 w-96 h-96 bg-allq-red/6 rounded-full blur-3xl" />
           <div className="absolute bottom-1/4 right-1/3 w-64 h-64 bg-allq-purple/8 rounded-full blur-3xl" />

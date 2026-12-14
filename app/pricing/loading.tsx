@@ -1,9 +1,9 @@
 export default function PricingLoading() {
   return (
-    <div className="min-h-screen bg-[#e4e3e0] py-5 px-3 sm:px-6">
+    <div className="min-h-screen bg-canvas py-5 px-3 sm:px-6">
       <div
         className="max-w-[1120px] mx-auto rounded-[30px] overflow-hidden"
-        style={{ background: 'linear-gradient(180deg,#ffffff 0%,#f1f0ee 100%)', boxShadow: '0 40px 90px -30px rgba(0,0,0,0.18)' }}
+        style={{ background: 'linear-gradient(180deg,var(--sheet) 0%,var(--sheet-grad-end) 100%)', boxShadow: 'var(--shadow-sheet)' }}
       >
         {/* nav placeholder */}
         <div className="flex items-center justify-between px-7 sm:px-12 pt-8">
