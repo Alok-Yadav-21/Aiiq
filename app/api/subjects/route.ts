@@ -14,11 +14,15 @@ export async function GET(req: NextRequest) {
     const search = searchParams.get('search') || undefined
     const sort = searchParams.get('sort') || 'upvoteCount'
     const mine = searchParams.get('mine') === 'true'
+    // Subjects other people shared with me (as teacher or student).
+    const shared = searchParams.get('shared') === 'true'
 
     const payload = await getSessionFromRequest(req)
 
     const where = {
-      ...(mine && payload ? { creatorId: payload.sub } : { isPublic: true }),
+      ...(shared && payload
+        ? { collaborators: { some: { userId: payload.sub, status: 'ACCEPTED' as const } } }
+        : mine && payload ? { creatorId: payload.sub } : { isPublic: true }),
       ...(category && { category: category as any }),
       ...(difficulty && { difficulty: difficulty as any }),
       ...(search && {

@@ -13,8 +13,9 @@ import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import {
   Swords, Users, Trophy, Clock, Plus,
-  Play, Lock, Crown, TrendingUp, Zap, Globe
+  Play, Lock, Crown, TrendingUp, Zap, Globe, UserPlus, Shield
 } from 'lucide-react'
+import { PendingInvites } from '@/components/social/pending-invites'
 import { formatDuration, cn } from '@/lib/utils'
 import { createRoomSchema, type CreateRoomInput } from '@/lib/validations'
 import { useForm } from 'react-hook-form'
@@ -49,9 +50,11 @@ export default function CompetePage() {
   const { data: subjects } = useQuery({
     queryKey: ['subjects-list'],
     queryFn: async () => {
-      const res = await fetch('/api/subjects?isPublic=true&perPage=50')
-      const json = await res.json()
-      return json.data?.items || []
+      const lists = await Promise.all(
+        ['mine=true', 'shared=true', 'sort=recent'].map((q) => fetch(`/api/subjects?${q}&perPage=50`).then((r) => r.json()))
+      )
+      const all = lists.flatMap((j) => j.data?.items || []) as { id: string; title: string }[]
+      return all.filter((s, i) => all.findIndex((x) => x.id === s.id) === i)
     },
   })
 
@@ -76,7 +79,7 @@ export default function CompetePage() {
 
   const { register, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm<CreateRoomInput>({
     resolver: zodResolver(createRoomSchema),
-    defaultValues: { maxPlayers: 10, questionCount: 10, timeLimitSeconds: 300 },
+    defaultValues: { maxPlayers: 10, questionCount: 10, timeLimitSeconds: 300, isPrivate: false, teamMode: false },
   })
 
   const onCreateRoom = async (data: CreateRoomInput) => {
@@ -100,6 +103,27 @@ export default function CompetePage() {
 
   const canAccess = isStarter || isPro
 
+  const [joinCode, setJoinCode] = useState('')
+  const [joiningCode, setJoiningCode] = useState(false)
+  const joinByCode = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setJoiningCode(true)
+    try {
+      const res = await fetch('/api/rooms/join-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: joinCode }),
+      })
+      const json = await res.json()
+      if (!res.ok) throw new Error(json.error)
+      router.push(`/compete/room/${json.data.roomId}`)
+    } catch (err) {
+      toast.error('Could not join', err instanceof Error ? err.message : 'Check the code')
+    } finally {
+      setJoiningCode(false)
+    }
+  }
+
   return (
     <div className="px-5 py-7 lg:px-9 lg:py-9 max-w-7xl mx-auto">
       {/* Header */}
@@ -115,6 +139,29 @@ export default function CompetePage() {
           <Plus className="h-4 w-4" />
           Host a Room
         </Button>
+      </div>
+
+      <PendingInvites kind="room" />
+
+      {/* Join a private room by code, or go to friends */}
+      <div className="surface-card rounded-2xl p-4 mb-6 flex flex-wrap items-end gap-3">
+        <form onSubmit={joinByCode} className="flex flex-wrap items-end gap-3 flex-1 min-w-[260px]">
+          <div className="flex-1 min-w-[160px]">
+            <label htmlFor="join-code" className="block text-sm font-semibold text-slate-900 mb-1.5">Got a room code from a friend?</label>
+            <input
+              id="join-code"
+              value={joinCode}
+              onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+              placeholder="e.g. K7QM2X"
+              maxLength={8}
+              className="input-light w-full rounded-xl px-4 py-2.5 text-sm font-mono tracking-widest"
+            />
+          </div>
+          <Button type="submit" variant="secondary" disabled={!joinCode || joiningCode || !canAccess}>Join with code</Button>
+        </form>
+        <Link href="/friends">
+          <Button variant="ghost"><UserPlus className="h-4 w-4" aria-hidden /> Friends &amp; challenges</Button>
+        </Link>
       </div>
 
       {/* Plan gate banner */}
@@ -218,7 +265,10 @@ export default function CompetePage() {
                     </div>
                   </div>
 
-                  <h3 className="font-bold text-slate-900 mb-1">{room.title}</h3>
+                  <h3 className="font-bold text-slate-900 mb-1">
+                    {room.title}
+                    {room.teamMode && <Badge variant="cyan" size="sm" className="ml-2 align-middle"><Shield className="h-3 w-3" aria-hidden /> Teams</Badge>}
+                  </h3>
                   <p className="text-xs text-slate-500 mb-3">
                     {room.subject?.title} · {room.subject?.difficulty}
                   </p>
@@ -308,6 +358,18 @@ export default function CompetePage() {
               <input type="number" {...register('timeLimitSeconds', { valueAsNumber: true })} min="60" max="3600" className="input-light w-full rounded-xl px-4 py-3 text-sm" />
             </div>
           </div>
+
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium text-slate-700 mb-1">Room type</legend>
+            <label className="flex items-start gap-3 rounded-xl border border-slate-200 p-3 cursor-pointer">
+              <input type="checkbox" {...register('isPrivate')} className="h-4 w-4 mt-0.5" />
+              <span className="text-sm text-slate-700"><strong className="text-slate-900">Private room</strong>: hidden from the lobby. Friends join by invite, link or room code.</span>
+            </label>
+            <label className="flex items-start gap-3 rounded-xl border border-slate-200 p-3 cursor-pointer">
+              <input type="checkbox" {...register('teamMode')} className="h-4 w-4 mt-0.5" />
+              <span className="text-sm text-slate-700"><strong className="text-slate-900">Team battle</strong>: players split into Team A and Team B, and team scores are added up.</span>
+            </label>
+          </fieldset>
 
           <div className="flex gap-2 justify-end pt-2">
             <Button type="button" variant="ghost" onClick={() => setShowCreate(false)}>Cancel</Button>

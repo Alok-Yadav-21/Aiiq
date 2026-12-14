@@ -88,6 +88,22 @@ enum ChallengeStatus {
   COMPLETED
 }
 
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum CollaboratorRole {
+  TEACHER
+  STUDENT
+}
+
 enum PaymentStatus {
   PENDING
   COMPLETED
@@ -123,6 +139,14 @@ model User {
   payments          Payment[]
   payouts           Payout[]
   notifications     Notification[]
+
+  friendRequestsSent     Friendship[]          @relation("FriendRequester")
+  friendRequestsReceived Friendship[]          @relation("FriendAddressee")
+  roomInvitesSent        RoomInvite[]          @relation("RoomInviter")
+  roomInvitesReceived    RoomInvite[]          @relation("RoomInvitee")
+  collaborations         SubjectCollaborator[] @relation("Collaborator")
+  collaboratorsInvited   SubjectCollaborator[] @relation("CollaboratorInviter")
+  subjectNotes           SubjectNote[]
 
   @@index([email])
 }
@@ -247,6 +271,8 @@ model Subject {
   questionBank QuestionBank[]
   quizSessions QuizSession[]
   quizRooms    QuizRoom[]
+  collaborators SubjectCollaborator[]
+  notes         SubjectNote[]
 
   @@index([creatorId])
   @@index([category])
@@ -414,14 +440,24 @@ model QuizRoom {
   startedAt        DateTime?
   completedAt      DateTime?
   createdAt        DateTime   @default(now())
+  // Private rooms are hidden from the public lobby: players join by invite or code.
+  isPrivate        Boolean    @default(false)
+  inviteCode       String?
+  // Team battles: players are split into team A and team B; team score is the sum.
+  teamMode         Boolean    @default(false)
+  // Snapshot of the questions (with answers) taken when the battle starts.
+  questions        Json?
 
   subject     Subject          @relation(fields: [subjectId], references: [id])
   players     QuizRoomPlayer[]
   results     QuizRoomResult[]
+  answers     QuizRoomAnswer[]
+  invites     RoomInvite[]
   prizeRecord PrizePool?
 
   @@index([subjectId])
   @@index([status])
+  @@index([inviteCode])
 }
 
 model QuizRoomPlayer {
@@ -432,6 +468,8 @@ model QuizRoomPlayer {
   score    Int      @default(0)
   rank     Int?
   isReady  Boolean  @default(false)
+  team     String?  // "A" | "B" in team battles
+  correctAnswers Int @default(0)
 
   room QuizRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
   user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -476,6 +514,88 @@ model Challenge {
   @@index([senderId])
   @@index([receiverId])
   @@index([status])
+}
+
+model QuizRoomAnswer {
+  id            String   @id @default(cuid())
+  roomId        String
+  userId        String
+  questionIndex Int
+  answer        String
+  isCorrect     Boolean
+  points        Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  room QuizRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId, questionIndex])
+  @@index([roomId])
+}
+
+model RoomInvite {
+  id        String       @id @default(cuid())
+  roomId    String
+  inviterId String
+  inviteeId String
+  team      String?
+  status    InviteStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+
+  room    QuizRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  inviter User     @relation("RoomInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  invitee User     @relation("RoomInvitee", fields: [inviteeId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, inviteeId])
+  @@index([inviteeId, status])
+}
+
+// ─── Friends ─────────────────────────────────────────────────────────────────
+
+model Friendship {
+  id          String           @id @default(cuid())
+  requesterId String
+  addresseeId String
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  requester User @relation("FriendRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("FriendAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId, status])
+}
+
+// ─── Teacher collaboration ───────────────────────────────────────────────────
+
+model SubjectCollaborator {
+  id          String           @id @default(cuid())
+  subjectId   String
+  userId      String
+  invitedById String
+  role        CollaboratorRole @default(TEACHER)
+  status      InviteStatus     @default(PENDING)
+  createdAt   DateTime         @default(now())
+
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  user      User    @relation("Collaborator", fields: [userId], references: [id], onDelete: Cascade)
+  invitedBy User    @relation("CollaboratorInviter", fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@unique([subjectId, userId])
+  @@index([userId, status])
+}
+
+model SubjectNote {
+  id        String   @id @default(cuid())
+  subjectId String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([subjectId, createdAt])
 }
 
 // ─── Payments ────────────────────────────────────────────────────────────────

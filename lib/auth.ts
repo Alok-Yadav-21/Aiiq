@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from 'jose'
+import { PAYWALL_ON } from '@/lib/paywall'
 import { cookies } from 'next/headers'
 import { NextRequest } from 'next/server'
 import bcrypt from 'bcryptjs'
@@ -202,6 +203,8 @@ export function getPlanLimits(plan: string) {
     },
   }
 
+  // Everything is free until the paywall is switched on (lib/paywall.ts).
+  if (!PAYWALL_ON) return limits.PRO
   return limits[plan as keyof typeof limits] || limits.FREE
 }
 

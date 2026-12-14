@@ -21,6 +21,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { createSubjectSchema, type CreateSubjectInput } from '@/lib/validations'
 import { cn } from '@/lib/utils'
+import { PendingInvites } from '@/components/social/pending-invites'
 
 const CATEGORIES = ['All', 'MATHEMATICS', 'SCIENCE', 'HISTORY', 'TECHNOLOGY', 'LANGUAGES', 'ARTS', 'BUSINESS', 'OTHER']
 const DIFFICULTIES = ['All', 'BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT']
@@ -34,7 +35,7 @@ export default function SubjectsPage() {
   const { toast } = useToast()
   const queryClient = useQueryClient()
   const [showCreate, setShowCreate] = useState(false)
-  const [tab, setTab] = useState<'explore' | 'mine'>('explore')
+  const [tab, setTab] = useState<'explore' | 'mine' | 'shared'>('explore')
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
   const [difficulty, setDifficulty] = useState('All')
@@ -44,6 +45,7 @@ export default function SubjectsPage() {
     queryFn: async () => {
       const params = new URLSearchParams({
         mine: String(tab === 'mine'),
+        shared: String(tab === 'shared'),
         ...(search && { search }),
         ...(category !== 'All' && { category }),
         ...(difficulty !== 'All' && { difficulty }),
@@ -106,7 +108,7 @@ export default function SubjectsPage() {
 
       {/* Tabs */}
       <div className="flex gap-2 mb-6">
-        {(['explore', 'mine'] as const).map((t) => (
+        {(['explore', 'mine', 'shared'] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -119,12 +121,16 @@ export default function SubjectsPage() {
           >
             {t === 'explore' ? (
               <span className="flex items-center gap-1.5"><Globe className="h-3.5 w-3.5" />Explore</span>
-            ) : (
+            ) : t === 'mine' ? (
               <span className="flex items-center gap-1.5"><BookOpen className="h-3.5 w-3.5" />My Subjects</span>
+            ) : (
+              <span className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5" />Shared with me</span>
             )}
           </button>
         ))}
       </div>
+
+      <PendingInvites kind="subject" />
 
       {/* Filters */}
       <div className="space-y-3 mb-6">
@@ -187,7 +193,7 @@ export default function SubjectsPage() {
           <Sparkles className="h-12 w-12 text-slate-300 mx-auto mb-4" />
           <h3 className="text-slate-900 font-bold text-lg mb-2">No subjects found</h3>
           <p className="text-slate-500 mb-6">
-            {tab === 'mine' ? 'Create your first subject to get started' : 'Try different filters'}
+            {tab === 'mine' ? 'Create your first subject to get started' : tab === 'shared' ? 'When a teacher or classmate invites you to a subject, it shows up here' : 'Try different filters'}
           </p>
           {tab === 'mine' && (
             <Button onClick={() => setShowCreate(true)}>

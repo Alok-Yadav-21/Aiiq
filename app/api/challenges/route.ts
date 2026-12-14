@@ -42,6 +42,7 @@ export async function GET(req: NextRequest) {
     const mapped = challenges.map((c) => ({
       id: c.id,
       status: c.status,
+      roomId: c.roomId,
       expiresAt: c.expiresAt.toISOString(),
       createdAt: c.createdAt.toISOString(),
       subject: c.subjectId ? subjectMap[c.subjectId] ?? null : null,
@@ -116,7 +117,7 @@ export async function POST(req: NextRequest) {
         type: 'CHALLENGE',
         title: 'New Challenge!',
         body: `${challenge.sender.name || 'Someone'} has challenged you to a quiz duel${subjectTitle ? ` on ${subjectTitle}` : ''}.`,
-        data: { challengeId: challenge.id },
+        data: { challengeId: challenge.id, href: '/challenges' },
       },
     })
 

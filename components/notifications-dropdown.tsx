@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { Bell, CheckCheck, Trash2, Swords, Trophy, Zap, BookOpen, Info } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { Bell, CheckCheck, Trash2, Swords, Trophy, Zap, BookOpen, Info, Users, GraduationCap } from 'lucide-react'
 import { cn, formatRelativeTime } from '@/lib/utils'
 
 interface Notification {
@@ -14,6 +15,7 @@ interface Notification {
   body: string
   read: boolean
   createdAt: string
+  data?: { href?: string; roomId?: string } | null
 }
 
 const typeIcon: Record<string, { icon: React.ElementType; color: string }> = {
@@ -22,9 +24,13 @@ const typeIcon: Record<string, { icon: React.ElementType; color: string }> = {
   SUBSCRIPTION: { icon: Zap, color: '#06b6d4' },
   QUIZ_RESULT: { icon: BookOpen, color: '#10b981' },
   SYSTEM: { icon: Info, color: '#94a3b8' },
+  COMPETITION: { icon: Swords, color: '#8b5cf6' },
+  FRIEND: { icon: Users, color: '#06b6d4' },
+  COLLABORATION: { icon: GraduationCap, color: '#10b981' },
 }
 
 export function NotificationsDropdown() {
+  const router = useRouter()
   const queryClient = useQueryClient()
 
   const { data } = useQuery({
@@ -123,14 +129,19 @@ export function NotificationsDropdown() {
               notifications.map((n) => {
                 const meta = typeIcon[n.type] || typeIcon['SYSTEM']
                 const Icon = meta.icon
+                const href = n.data?.href?.startsWith('/') ? n.data.href : n.data?.roomId ? `/compete/room/${n.data.roomId}` : null
                 return (
                   <DropdownMenu.Item
                     key={n.id}
                     className={cn(
-                      'flex items-start gap-3 px-4 py-3 outline-none cursor-default',
+                      'flex items-start gap-3 px-4 py-3 outline-none',
+                      href ? 'cursor-pointer hover:bg-slate-50 focus:bg-slate-50' : 'cursor-default',
                       !n.read && 'bg-purple-50'
                     )}
-                    onSelect={(e) => e.preventDefault()}
+                    onSelect={(e) => {
+                      if (href) router.push(href)
+                      else e.preventDefault()
+                    }}
                   >
                     <div
                       className="h-8 w-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
