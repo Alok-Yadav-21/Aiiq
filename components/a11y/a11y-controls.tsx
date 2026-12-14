@@ -1,6 +1,6 @@
 'use client'
 
-import { Glasses, BookOpenText, Palette, Leaf, Hand, Minus, Plus, Volume2, TextSelect, Square } from 'lucide-react'
+import { Glasses, BookOpenText, Palette, Leaf, Hand, Minus, Plus, Volume2, TextSelect, Square, Sun, Moon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   useA11y,
@@ -27,6 +27,44 @@ const PROFILE_ICONS: Record<ProfileId, typeof Glasses> = {
 
 export function SectionLabel({ children }: { children: React.ReactNode }) {
   return <p className="label-eyebrow mb-3">{children}</p>
+}
+
+/** Big, obvious Light / Dark choice. Works together with every profile. */
+export function LightDarkChoice() {
+  const theme = useA11y((st) => st.theme)
+  const set = useA11y((st) => st.set)
+  const [systemDark, setSystemDark] = useState(false)
+  useEffect(() => {
+    setSystemDark(window.matchMedia('(prefers-color-scheme: dark)').matches)
+  }, [])
+  const dark = theme === 'dark' || (theme === 'system' && systemDark)
+  const options = [
+    { id: 'light' as const, label: 'Light', Icon: Sun, on: !dark },
+    { id: 'dark' as const, label: 'Dark', Icon: Moon, on: dark },
+  ]
+  return (
+    <div role="radiogroup" aria-label="Light or dark theme" className="grid grid-cols-2 gap-2">
+      {options.map(({ id, label, Icon, on }) => (
+        <button
+          key={id}
+          type="button"
+          role="radio"
+          aria-checked={on}
+          onClick={() => {
+            set({ theme: id })
+            notify(`${label} theme on`)
+          }}
+          className={cn(
+            'flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-[14px] font-bold transition-colors',
+            on ? 'border-gold-600 bg-gold-50 text-ink' : 'border-line-warm bg-white text-ink-secondary hover:bg-gold-50/60',
+          )}
+        >
+          <Icon className="h-4 w-4" aria-hidden />
+          {label}
+        </button>
+      ))}
+    </div>
+  )
 }
 
 export function ReadAloudButtons() {

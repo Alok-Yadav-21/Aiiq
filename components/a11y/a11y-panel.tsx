@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { Accessibility, X, RotateCcw } from 'lucide-react'
 import { useA11y } from '@/lib/a11y-store'
-import { A11ySettingsSections, ProfileGrid, ReadAloudButtons, SectionLabel } from './a11y-controls'
+import { A11ySettingsSections, ProfileGrid, ReadAloudButtons, SectionLabel, LightDarkChoice } from './a11y-controls'
 
 /* Floating accessibility button (bottom-left on every page) and its panel. */
 export function A11yPanel() {
@@ -17,6 +17,16 @@ export function A11yPanel() {
   // Focus the panel when it opens; return focus to the button when it closes.
   useEffect(() => {
     if (open) panelRef.current?.focus()
+  }, [open])
+
+  // On phones the panel is a bottom sheet: stop the page behind it scrolling.
+  useEffect(() => {
+    if (!open || window.innerWidth >= 640) return
+    const prev = document.documentElement.style.overflow
+    document.documentElement.style.overflow = 'hidden'
+    return () => {
+      document.documentElement.style.overflow = prev
+    }
   }, [open])
 
   useEffect(() => {
@@ -35,12 +45,19 @@ export function A11yPanel() {
     <>
       {open && (
         <div
+          className="a11y-sheet-backdrop"
+          aria-hidden="true"
+          onClick={() => setOpen(false)}
+        />
+      )}
+      {open && (
+        <div
           ref={panelRef}
           role="dialog"
           aria-modal="false"
           aria-labelledby="a11y-panel-title"
           tabIndex={-1}
-          className="a11y-fab-panel fixed z-[90] left-4 bottom-[9.5rem] lg:bottom-20 flex w-[23rem] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-11rem)] flex-col overflow-hidden rounded-3xl border border-line-card bg-white shadow-pop outline-none animate-slide-up"
+          className="a11y-ui a11y-fab-panel flex flex-col overflow-hidden rounded-3xl border border-line-card bg-white shadow-pop outline-none animate-slide-up"
         >
           <div className="flex items-center gap-3 border-b border-line-warm bg-gold-50 px-5 py-4">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold-600 text-white">
@@ -65,7 +82,11 @@ export function A11yPanel() {
             </button>
           </div>
 
-          <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+          <div className="a11y-scroll flex-1 space-y-5 px-5 py-4">
+            <section>
+              <SectionLabel>Appearance</SectionLabel>
+              <LightDarkChoice />
+            </section>
             <ReadAloudButtons />
             <section>
               <SectionLabel>Quick profiles</SectionLabel>
@@ -74,8 +95,8 @@ export function A11yPanel() {
             <A11ySettingsSections />
           </div>
 
-          <div className="flex items-center justify-between gap-2 border-t border-line-warm px-5 py-3 text-[12px]">
-            <span className="text-ink-muted">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line-warm px-5 py-3 text-[12px]">
+            <span className="hidden whitespace-nowrap text-ink-muted sm:inline">
               Shortcut{' '}
               <kbd className="rounded border border-line-warm bg-gold-50 px-1.5 py-0.5 font-sans text-[11px] text-ink">Alt</kbd>{' '}
               +{' '}
@@ -106,7 +127,7 @@ export function A11yPanel() {
         aria-expanded={open}
         title="Accessibility (Alt + A)"
         onClick={() => setOpen(!open)}
-        className="a11y-fab fixed z-[90] left-4 bottom-24 lg:bottom-4 flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white shadow-pop ring-4 ring-white/70 transition-transform hover:scale-105"
+        className={`a11y-ui a11y-fab fixed z-[90] left-3 bottom-24 sm:left-4 lg:bottom-4 h-12 w-12 items-center justify-center rounded-full bg-ink text-white shadow-pop ring-4 ring-white/70 transition-transform hover:scale-105 ${open ? 'hidden sm:flex' : 'flex'}`}
       >
         {open ? <X className="h-5 w-5" /> : <Accessibility className="h-6 w-6" />}
       </button>

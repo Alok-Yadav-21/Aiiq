@@ -31,6 +31,9 @@ export function A11yEffects() {
     }
     for (const [cls, on] of Object.entries(flags)) root.classList.toggle(cls, on)
     root.style.fontSize = s.textScale === 100 ? '' : `${s.textScale}%`
+    // The accessibility panel and its button grow with text size only up to
+    // 125%, so at very large sizes they still fit on a phone screen.
+    root.style.setProperty('--a11y-ui-zoom', String(Math.min(s.textScale, 125) / s.textScale))
     if (s.textScale >= 150) root.setAttribute('data-a11y-large', '')
     else root.removeAttribute('data-a11y-large')
     const meta = document.querySelector('meta[name="theme-color"]')
@@ -66,12 +69,26 @@ function ReadingGuide() {
   const band = 64
 
   useEffect(() => {
-    const move = (e: PointerEvent) => setY(e.clientY)
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerdown', move)
+    // Mouse and pen move the band with the pointer. On touch screens the band
+    // follows your finger while you scroll, and stays where you lifted it.
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') setY(e.clientY)
+    }
+    const touch = (e: TouchEvent) => {
+      const t = e.touches[0]
+      if (t) setY(t.clientY)
+    }
+    window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('pointerdown', move, { passive: true })
+    window.addEventListener('touchstart', touch, { passive: true })
+    window.addEventListener('touchmove', touch, { passive: true })
+    // Start in the upper third of the screen so the guide is visible straight away.
+    setY((v) => v ?? Math.round(window.innerHeight / 3))
     return () => {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerdown', move)
+      window.removeEventListener('touchstart', touch)
+      window.removeEventListener('touchmove', touch)
     }
   }, [])
 
