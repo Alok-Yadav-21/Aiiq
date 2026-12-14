@@ -139,7 +139,7 @@ export function AskPanel({
                 <button
                   key={s}
                   onClick={() => send(s)}
-                  className="text-left text-[13px] text-ink-secondary surface-sunken px-4 py-2.5 hover:border-gold-300 hover:text-ink transition-colors"
+                  className="text-left text-[0.8125rem] text-ink-secondary surface-sunken px-4 py-2.5 hover:border-gold-300 hover:text-ink transition-colors"
                 >
                   {s}
                 </button>
@@ -155,7 +155,7 @@ export function AskPanel({
               className={cn('flex gap-3', m.role === 'user' && 'justify-end')}
             >
               {m.role === 'assistant' && (
-                <span className="h-7 w-7 rounded-lg bg-gradient-to-br from-gold-light to-gold-deep flex items-center justify-center flex-shrink-0 text-[10px] font-black text-white">
+                <span className="h-7 w-7 rounded-lg bg-gradient-to-br from-gold-light to-gold-deep flex items-center justify-center flex-shrink-0 text-[0.625rem] font-black text-white">
                   AI
                 </span>
               )}

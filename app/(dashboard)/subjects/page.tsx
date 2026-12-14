@@ -229,7 +229,7 @@ export default function SubjectsPage() {
 
                     <div className="flex flex-wrap gap-1 mb-4">
                       {subject.tags.slice(0, 3).map((tag) => (
-                        <span key={tag} className="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">
+                        <span key={tag} className="text-[0.625rem] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">
                           {tag}
                         </span>
                       ))}

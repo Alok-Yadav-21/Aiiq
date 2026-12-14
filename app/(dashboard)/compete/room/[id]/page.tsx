@@ -409,7 +409,7 @@ export default function QuizRoomPage() {
               )}>
                 {p.answered ? '✓' : (p.name || 'U')[0].toUpperCase()}
               </div>
-              <p className="text-[10px] text-slate-500 truncate max-w-[64px]">{p.name?.split(' ')[0] || 'User'}</p>
+              <p className="text-[0.625rem] text-slate-500 truncate max-w-[64px]">{p.name?.split(' ')[0] || 'User'}</p>
               <p className="text-xs font-bold text-slate-900">{p.score}</p>
             </div>
           ))}

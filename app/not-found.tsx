@@ -34,7 +34,7 @@ export default function NotFound() {
           transition={{ delay: 0.1, type: 'spring', damping: 14 }}
           className="mb-6"
         >
-          <div className="text-[120px] font-black leading-none gradient-text">404</div>
+          <div className="text-[7.5rem] font-black leading-none gradient-text">404</div>
           <div className="text-2xl font-black text-slate-900 -mt-4">Page Not Found</div>
         </motion.div>
 

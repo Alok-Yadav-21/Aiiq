@@ -23,7 +23,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </main>
 
         <footer className="px-7 sm:px-12 py-6 border-t border-line-soft flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-[11px] tracking-wide text-ink-faint">
+          <p className="text-[0.6875rem] tracking-wide text-ink-faint">
             © 2025 AIIQ · Learn It. Quiz It. Win It.
           </p>
           <div className="flex items-center gap-6 label-eyebrow">

@@ -160,7 +160,7 @@ export default function LandingPage() {
               className="inline-flex items-center gap-2 rounded-full border border-line-warm bg-white/70 backdrop-blur px-3.5 py-1.5 mb-6"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-gold animate-pulse" />
-              <span className="text-[11px] font-semibold tracking-[0.14em] uppercase text-ink-secondary">
+              <span className="text-[0.6875rem] font-semibold tracking-[0.14em] uppercase text-ink-secondary">
                 AI study platform
               </span>
             </motion.div>
@@ -169,7 +169,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-              className="display text-[15vw] sm:text-7xl lg:text-[88px] leading-[0.9]"
+              className="display text-[15vw] sm:text-7xl lg:text-[5.5rem] leading-[0.9]"
             >
               Learn it.
               <br />
@@ -182,7 +182,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.15 }}
-              className="mt-6 text-[15px] leading-relaxed text-ink-secondary max-w-md mx-auto lg:mx-0"
+              className="mt-6 text-[0.9375rem] leading-relaxed text-ink-secondary max-w-md mx-auto lg:mx-0"
             >
               Upload your notes and AIIQ turns them into quizzes, flashcards and summaries that test
               you on exactly what you studied. Then take it live against friends.
@@ -196,7 +196,7 @@ export default function LandingPage() {
             >
               <Link
                 href="/signup"
-                className="group inline-flex items-center gap-2 rounded-full bg-ink text-white px-8 py-3.5 text-[11px] font-semibold tracking-[0.2em] uppercase hover:bg-black transition-colors shadow-[0_12px_30px_-12px_rgba(0,0,0,0.5)]"
+                className="group inline-flex items-center gap-2 rounded-full bg-ink text-white px-8 py-3.5 text-[0.6875rem] font-semibold tracking-[0.2em] uppercase hover:bg-black transition-colors shadow-[0_12px_30px_-12px_rgba(0,0,0,0.5)]"
               >
                 Start for free
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -210,7 +210,7 @@ export default function LandingPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="mt-8 flex flex-wrap justify-center lg:justify-start gap-x-6 gap-y-2 text-[12px] text-ink-muted"
+              className="mt-8 flex flex-wrap justify-center lg:justify-start gap-x-6 gap-y-2 text-[0.75rem] text-ink-muted"
             >
               {['Free plan, no card', 'Grounded in your sources', 'Live multiplayer rooms'].map((t) => (
                 <li key={t} className="flex items-center gap-1.5">
@@ -233,7 +233,7 @@ export default function LandingPage() {
           {[...SOURCES, ...SOURCES].map((s, i) => (
             <span
               key={i}
-              className="flex items-center gap-3 px-6 text-[12px] font-semibold tracking-[0.16em] uppercase text-ink-muted whitespace-nowrap"
+              className="flex items-center gap-3 px-6 text-[0.75rem] font-semibold tracking-[0.16em] uppercase text-ink-muted whitespace-nowrap"
             >
               <FileText className="h-3.5 w-3.5 text-gold" />
               {s}
@@ -256,14 +256,14 @@ export default function LandingPage() {
             <Reveal key={step.n} delay={i * 0.1}>
               <TiltCard className="h-full">
                 <div className="surface-card h-full p-7 relative overflow-hidden">
-                  <span className="absolute -right-3 -top-6 display text-[120px] text-gold-50 select-none">
+                  <span className="absolute -right-3 -top-6 display text-[7.5rem] text-gold-50 select-none">
                     {step.n}
                   </span>
                   <span className="relative h-14 w-14 rounded-2xl bg-gold-gradient flex items-center justify-center shadow-neon-purple mb-6 [transform:translateZ(30px)]">
                     <step.icon className="h-6 w-6 text-white" />
                   </span>
                   <h3 className="relative text-2xl font-black tracking-tight mb-2">{step.title}</h3>
-                  <p className="relative text-[14px] leading-relaxed text-ink-secondary">{step.body}</p>
+                  <p className="relative text-[0.875rem] leading-relaxed text-ink-secondary">{step.body}</p>
                 </div>
               </TiltCard>
             </Reveal>
@@ -282,7 +282,7 @@ export default function LandingPage() {
               in one place.
             </h2>
           </div>
-          <p className="text-[14px] leading-relaxed text-ink-muted max-w-xs sm:text-right">
+          <p className="text-[0.875rem] leading-relaxed text-ink-muted max-w-xs sm:text-right">
             Six parts of one platform, all fed by the same uploads, so practice always matches what
             you study.
           </p>
@@ -295,7 +295,7 @@ export default function LandingPage() {
               <div>
                 <FeatureIcon icon={Brain} />
                 <h3 className="text-xl font-black tracking-tight mt-5 mb-2">AI quiz generation</h3>
-                <p className="text-[14px] leading-relaxed text-ink-secondary">
+                <p className="text-[0.875rem] leading-relaxed text-ink-secondary">
                   Documents become grounded questions in seconds. Multiple choice, true/false and
                   fill-in-the-blank, at the difficulty you choose.
                 </p>
@@ -304,7 +304,7 @@ export default function LandingPage() {
                     <span
                       key={d}
                       className={cn(
-                        'rounded-full px-3 py-1 text-[11px] font-semibold border',
+                        'rounded-full px-3 py-1 text-[0.6875rem] font-semibold border',
                         i === 1 ? 'bg-ink text-white border-ink' : 'border-line-warm text-ink-secondary'
                       )}
                     >
@@ -314,15 +314,15 @@ export default function LandingPage() {
                 </div>
               </div>
               <div className="surface-sunken p-5 rotate-[-2deg] shadow-card">
-                <p className="text-[10px] font-bold tracking-[0.2em] text-gold-700 mb-2">QUESTION 4 / 10</p>
-                <p className="text-[14px] font-bold mb-3 leading-snug">
+                <p className="text-[0.625rem] font-bold tracking-[0.2em] text-gold-700 mb-2">QUESTION 4 / 10</p>
+                <p className="text-[0.875rem] font-bold mb-3 leading-snug">
                   What does the Krebs cycle produce for each turn?
                 </p>
                 {['2 ATP', '3 NADH, 1 FADH₂, 1 ATP', '6 CO₂'].map((o, i) => (
                   <div
                     key={o}
                     className={cn(
-                      'flex items-center gap-2.5 rounded-xl px-3 py-2 mb-1.5 text-[12px] border',
+                      'flex items-center gap-2.5 rounded-xl px-3 py-2 mb-1.5 text-[0.75rem] border',
                       i === 1
                         ? 'bg-gold-50 border-gold-300 font-semibold text-gold-800'
                         : 'bg-white border-line-soft text-ink-secondary'
@@ -348,7 +348,7 @@ export default function LandingPage() {
             <div className="surface-card h-full p-7 flex flex-col">
               <FeatureIcon icon={Layers} />
               <h3 className="text-xl font-black tracking-tight mt-5 mb-2">Flashcards</h3>
-              <p className="text-[14px] leading-relaxed text-ink-secondary mb-5">
+              <p className="text-[0.875rem] leading-relaxed text-ink-secondary mb-5">
                 Recall decks from the same upload. Hover to flip.
               </p>
               <div className="group mt-auto h-32 [perspective:800px]">
@@ -356,7 +356,7 @@ export default function LandingPage() {
                   <div className="absolute inset-0 rounded-2xl bg-ink text-white flex items-center justify-center [backface-visibility:hidden] shadow-pop">
                     <span className="text-lg font-black">Mitosis</span>
                   </div>
-                  <div className="absolute inset-0 rounded-2xl bg-gold-gradient text-white p-4 flex items-center justify-center text-center text-[13px] font-semibold [transform:rotateY(180deg)] [backface-visibility:hidden]">
+                  <div className="absolute inset-0 rounded-2xl bg-gold-gradient text-white p-4 flex items-center justify-center text-center text-[0.8125rem] font-semibold [transform:rotateY(180deg)] [backface-visibility:hidden]">
                     Cell division producing two identical daughter cells.
                   </div>
                 </div>
@@ -369,7 +369,7 @@ export default function LandingPage() {
             <div className="surface-card h-full p-7">
               <FeatureIcon icon={BarChart3} />
               <h3 className="text-xl font-black tracking-tight mt-5 mb-2">Analytics</h3>
-              <p className="text-[14px] leading-relaxed text-ink-secondary mb-5">
+              <p className="text-[0.875rem] leading-relaxed text-ink-secondary mb-5">
                 Accuracy per topic over time, so revision goes where it is needed.
               </p>
               <div className="flex items-end gap-2 h-20">
@@ -392,7 +392,7 @@ export default function LandingPage() {
             <div className="surface-card h-full p-7">
               <FeatureIcon icon={FileText} />
               <h3 className="text-xl font-black tracking-tight mt-5 mb-2">Smart summaries</h3>
-              <p className="text-[14px] leading-relaxed text-ink-secondary mb-5">
+              <p className="text-[0.875rem] leading-relaxed text-ink-secondary mb-5">
                 A whole chapter condensed into the key points, ready before the quiz.
               </p>
               <div className="space-y-2">
@@ -408,12 +408,12 @@ export default function LandingPage() {
             <div className="surface-card h-full p-7">
               <FeatureIcon icon={Trophy} />
               <h3 className="text-xl font-black tracking-tight mt-5 mb-2">Leaderboards</h3>
-              <p className="text-[14px] leading-relaxed text-ink-secondary mb-4">
+              <p className="text-[0.875rem] leading-relaxed text-ink-secondary mb-4">
                 ELO-rated standings earned through accuracy and speed.
               </p>
               <Link
                 href="/leaderboard"
-                className="group inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.16em] uppercase text-ink hover:text-gold-700 transition-colors"
+                className="group inline-flex items-center gap-2 text-[0.6875rem] font-bold tracking-[0.16em] uppercase text-ink hover:text-gold-700 transition-colors"
               >
                 View rankings
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -436,7 +436,7 @@ export default function LandingPage() {
             />
             <div className="relative grid lg:grid-cols-2 gap-12 items-center">
               <div>
-                <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-gold-300 mb-4 flex items-center gap-2">
+                <p className="text-[0.6875rem] font-semibold tracking-[0.2em] uppercase text-gold-300 mb-4 flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-gold-300 animate-pulse" /> Live battles
                 </p>
                 <h2 className="display !text-white text-4xl sm:text-6xl mb-6">
@@ -446,7 +446,7 @@ export default function LandingPage() {
                   <br />
                   <span className="gradient-text">One winner.</span>
                 </h2>
-                <p className="text-[15px] leading-relaxed text-white/65 max-w-md mb-8">
+                <p className="text-[0.9375rem] leading-relaxed text-white/65 max-w-md mb-8">
                   Host a room from any subject, share the code, and race your classmates in real
                   time. Faster correct answers score more, and every match moves your rating.
                 </p>
@@ -458,13 +458,13 @@ export default function LandingPage() {
                   ].map(({ icon: Icon, label }) => (
                     <div key={label} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                       <Icon className="h-5 w-5 text-gold-300 mb-3" />
-                      <p className="text-[12px] font-semibold text-white/80 leading-snug">{label}</p>
+                      <p className="text-[0.75rem] font-semibold text-white/80 leading-snug">{label}</p>
                     </div>
                   ))}
                 </div>
                 <Link
                   href="/compete/preview"
-                  className="group inline-flex items-center gap-2 rounded-full bg-white text-ink px-7 py-3.5 text-[11px] font-semibold tracking-[0.2em] uppercase hover:bg-gold-100 transition-colors"
+                  className="group inline-flex items-center gap-2 rounded-full bg-white text-ink px-7 py-3.5 text-[0.6875rem] font-semibold tracking-[0.2em] uppercase hover:bg-gold-100 transition-colors"
                 >
                   Preview the arena
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -476,10 +476,10 @@ export default function LandingPage() {
                 <div className="rounded-3xl border border-white/10 bg-white/[0.06] backdrop-blur p-6 sm:p-7 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)] lg:[transform:rotateY(-12deg)_rotateX(6deg)] transition-transform duration-500 hover:[transform:none]">
                   <div className="flex items-center justify-between mb-5">
                     <div>
-                      <p className="text-[10px] tracking-[0.2em] uppercase text-white/45 font-semibold">Room · 4K7Q</p>
+                      <p className="text-[0.625rem] tracking-[0.2em] uppercase text-white/45 font-semibold">Room · 4K7Q</p>
                       <p className="font-black text-lg">Biology sprint</p>
                     </div>
-                    <span className="rounded-full bg-gold-gradient px-3 py-1 text-[11px] font-bold">Q 6 / 10</span>
+                    <span className="rounded-full bg-gold-gradient px-3 py-1 text-[0.6875rem] font-bold">Q 6 / 10</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-white/10 mb-5 overflow-hidden">
                     <motion.div
@@ -490,13 +490,13 @@ export default function LandingPage() {
                       transition={{ duration: 6, ease: 'linear' }}
                     />
                   </div>
-                  <p className="font-bold text-[15px] mb-4">Which molecule carries amino acids to the ribosome?</p>
+                  <p className="font-bold text-[0.9375rem] mb-4">Which molecule carries amino acids to the ribosome?</p>
                   <div className="grid grid-cols-2 gap-2.5 mb-6">
                     {['mRNA', 'tRNA', 'rRNA', 'DNA'].map((o, i) => (
                       <div
                         key={o}
                         className={cn(
-                          'rounded-xl px-4 py-3 text-[13px] font-semibold border',
+                          'rounded-xl px-4 py-3 text-[0.8125rem] font-semibold border',
                           i === 1
                             ? 'bg-gold-gradient border-transparent text-white'
                             : 'border-white/10 bg-white/[0.04] text-white/75'
@@ -512,7 +512,7 @@ export default function LandingPage() {
                       ['You', 880, 'bg-white'],
                       ['Marcus', 720, 'bg-white/40'],
                     ].map(([name, score, dot], i) => (
-                      <div key={name as string} className="flex items-center gap-3 text-[13px]">
+                      <div key={name as string} className="flex items-center gap-3 text-[0.8125rem]">
                         <span className="w-4 text-white/40 font-bold">{i + 1}</span>
                         <span className={cn('h-6 w-6 rounded-full', dot as string)} />
                         <span className={cn('flex-1', name === 'You' ? 'font-black' : 'text-white/75')}>{name}</span>
@@ -532,7 +532,7 @@ export default function LandingPage() {
         <Reveal className="text-center mb-12">
           <p className="label-eyebrow mb-3">Pricing</p>
           <h2 className="display text-4xl sm:text-6xl mb-4">Start free. Go further.</h2>
-          <p className="text-[14px] text-ink-muted">Simple monthly plans. Cancel any time.</p>
+          <p className="text-[0.875rem] text-ink-muted">Simple monthly plans. Cancel any time.</p>
         </Reveal>
 
         <div className="grid md:grid-cols-3 gap-4 max-w-5xl mx-auto items-stretch">
@@ -548,20 +548,20 @@ export default function LandingPage() {
                   )}
                 >
                   <div className="flex items-center justify-between mb-5">
-                    <p className={cn('text-[11px] font-semibold tracking-[0.2em] uppercase', p.highlight ? 'text-gold-300' : 'text-ink-muted')}>
+                    <p className={cn('text-[0.6875rem] font-semibold tracking-[0.2em] uppercase', p.highlight ? 'text-gold-300' : 'text-ink-muted')}>
                       {p.name}
                     </p>
                     {p.highlight && (
-                      <span className="rounded-full bg-gold-gradient px-2.5 py-1 text-[10px] font-bold">Most popular</span>
+                      <span className="rounded-full bg-gold-gradient px-2.5 py-1 text-[0.625rem] font-bold">Most popular</span>
                     )}
                   </div>
                   <p className="mb-6">
                     <span className="text-4xl font-black tracking-tight">{p.price}</span>
-                    <span className={cn('text-[13px] ml-1', p.highlight ? 'text-white/50' : 'text-ink-muted')}>{p.period}</span>
+                    <span className={cn('text-[0.8125rem] ml-1', p.highlight ? 'text-white/50' : 'text-ink-muted')}>{p.period}</span>
                   </p>
                   <ul className="space-y-2.5 mb-8">
                     {p.points.map((pt) => (
-                      <li key={pt} className={cn('flex items-center gap-2.5 text-[13px]', p.highlight ? 'text-white/80' : 'text-ink-secondary')}>
+                      <li key={pt} className={cn('flex items-center gap-2.5 text-[0.8125rem]', p.highlight ? 'text-white/80' : 'text-ink-secondary')}>
                         <Check className={cn('h-4 w-4', p.highlight ? 'text-gold-300' : 'text-gold-deep')} />
                         {pt}
                       </li>
@@ -570,7 +570,7 @@ export default function LandingPage() {
                   <Link
                     href="/pricing"
                     className={cn(
-                      'mt-auto text-center rounded-full py-3 text-[11px] font-semibold tracking-[0.2em] uppercase transition-colors',
+                      'mt-auto text-center rounded-full py-3 text-[0.6875rem] font-semibold tracking-[0.2em] uppercase transition-colors',
                       p.highlight ? 'bg-white text-ink hover:bg-gold-100' : 'btn-pill'
                     )}
                   >
@@ -589,7 +589,7 @@ export default function LandingPage() {
           <Reveal>
             <p className="label-eyebrow mb-3">Questions</p>
             <h2 className="display text-4xl sm:text-5xl mb-4">Good to know.</h2>
-            <p className="text-[14px] text-ink-muted max-w-xs">
+            <p className="text-[0.875rem] text-ink-muted max-w-xs">
               Can&apos;t find your answer? The{' '}
               <Link href="/pricing" className="text-gold-700 font-semibold hover:underline">
                 pricing page
@@ -602,12 +602,12 @@ export default function LandingPage() {
               {FAQ.map((f) => (
                 <details key={f.q} className="group border-b border-line-soft py-5">
                   <summary className="flex items-center justify-between gap-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                    <span className="text-[16px] font-bold tracking-tight">{f.q}</span>
+                    <span className="text-[1rem] font-bold tracking-tight">{f.q}</span>
                     <span className="h-8 w-8 rounded-full border border-line-warm flex items-center justify-center flex-shrink-0 transition-transform group-open:rotate-45">
                       <Plus className="h-4 w-4 text-ink-secondary" />
                     </span>
                   </summary>
-                  <p className="mt-3 text-[14px] leading-relaxed text-ink-secondary pr-10">{f.a}</p>
+                  <p className="mt-3 text-[0.875rem] leading-relaxed text-ink-secondary pr-10">{f.a}</p>
                 </details>
               ))}
             </div>
@@ -633,12 +633,12 @@ export default function LandingPage() {
                 <br />
                 See what it asks you.
               </h2>
-              <p className="text-[14px] text-ink-secondary max-w-md mx-auto mb-9 leading-relaxed">
+              <p className="text-[0.875rem] text-ink-secondary max-w-md mx-auto mb-9 leading-relaxed">
                 Free to start, no card required. Your first subject takes about a minute to set up.
               </p>
               <Link
                 href="/signup"
-                className="group inline-flex items-center gap-2 rounded-full bg-ink text-white px-9 py-4 text-[11px] font-semibold tracking-[0.2em] uppercase hover:bg-black transition-colors shadow-[0_12px_30px_-12px_rgba(0,0,0,0.5)]"
+                className="group inline-flex items-center gap-2 rounded-full bg-ink text-white px-9 py-4 text-[0.6875rem] font-semibold tracking-[0.2em] uppercase hover:bg-black transition-colors shadow-[0_12px_30px_-12px_rgba(0,0,0,0.5)]"
               >
                 Get started free
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

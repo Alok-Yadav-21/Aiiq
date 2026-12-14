@@ -152,10 +152,10 @@ export default function SubjectDetailPage() {
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
           <div className="flex items-center gap-2 mb-3">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold-50 text-gold-700 border border-gold-200">
+            <span className="px-2.5 py-0.5 rounded-full text-[0.625rem] font-bold uppercase tracking-wider bg-gold-50 text-gold-700 border border-gold-200">
               {subject.difficulty}
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/[0.04] text-ink-muted">
+            <span className="px-2.5 py-0.5 rounded-full text-[0.625rem] font-bold uppercase tracking-wider bg-black/[0.04] text-ink-muted">
               {subject.category}
             </span>
           </div>
@@ -207,7 +207,7 @@ export default function SubjectDetailPage() {
               key={t.id}
               onClick={() => setTab(t.id)}
               className={cn(
-                'flex items-center gap-2 px-4 py-3 text-[13px] font-medium border-b-2 -mb-px transition-colors whitespace-nowrap',
+                'flex items-center gap-2 px-4 py-3 text-[0.8125rem] font-medium border-b-2 -mb-px transition-colors whitespace-nowrap',
                 tab === t.id
                   ? 'border-gold-deep text-ink'
                   : 'border-transparent text-ink-muted hover:text-ink',
@@ -262,7 +262,7 @@ export default function SubjectDetailPage() {
                         </div>
                         <span
                           className={cn(
-                            'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider flex-shrink-0',
+                            'px-2.5 py-0.5 rounded-full text-[0.625rem] font-bold uppercase tracking-wider flex-shrink-0',
                             mat.status === 'READY' ? 'bg-success-tint text-success'
                               : mat.status === 'FAILED' ? 'bg-danger-tint text-danger'
                               : 'bg-warning-tint text-warning',
@@ -400,7 +400,7 @@ export default function SubjectDetailPage() {
                   key={d}
                   onClick={() => setQuizConfig((c) => ({ ...c, difficulty: d }))}
                   className={cn(
-                    'py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-colors border',
+                    'py-2 rounded-lg text-[0.6875rem] font-semibold uppercase tracking-wider transition-colors border',
                     quizConfig.difficulty === d
                       ? 'bg-gold-50 text-gold-700 border-gold-300'
                       : 'text-ink-muted border-line-warm hover:border-gold-200',

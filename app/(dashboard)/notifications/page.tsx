@@ -55,9 +55,9 @@ export default function NotificationsPage() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-slate-900">{n.title}</p>
                   <p className="text-xs text-slate-500">{n.body}</p>
-                  <p className="text-[10px] text-slate-400 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
+                  <p className="text-[0.625rem] text-slate-400 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
                 </div>
-                {!n.read && <button onClick={(e) => { e.preventDefault(); markOne(n.id) }} className="text-[10px] text-allq-purple hover:underline flex-shrink-0">Mark read</button>}
+                {!n.read && <button onClick={(e) => { e.preventDefault(); markOne(n.id) }} className="text-[0.625rem] text-allq-purple hover:underline flex-shrink-0">Mark read</button>}
               </div>
             )
             return (

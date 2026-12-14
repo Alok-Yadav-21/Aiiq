@@ -131,7 +131,7 @@ export function QuizResults({
             ].map((s) => (
               <div key={s.label} className="surface-card p-5 text-center">
                 <div className="text-2xl font-black text-ink tracking-tight">{s.value}</div>
-                {s.sub && <div className="text-[11px] text-ink-faint">{s.sub}</div>}
+                {s.sub && <div className="text-[0.6875rem] text-ink-faint">{s.sub}</div>}
                 <div className="label-eyebrow mt-1.5">{s.label}</div>
               </div>
             ))}
@@ -204,7 +204,7 @@ export function QuizResults({
                       <div key={w.topic} className="surface-sunken p-4">
                         <div className="flex items-center justify-between gap-3 mb-1.5">
                           <p className="text-sm font-bold text-ink">{w.topic}</p>
-                          <span className="text-[11px] text-ink-faint flex-shrink-0">
+                          <span className="text-[0.6875rem] text-ink-faint flex-shrink-0">
                             {w.wrongCount} missed
                           </span>
                         </div>

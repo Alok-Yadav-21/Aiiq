@@ -31,13 +31,13 @@ function ActivityChart({ data }: { data: Day[] }) {
               )}
             />
             {/* Tooltip */}
-            <span className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity z-10">
+            <span className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[0.625rem] text-white opacity-0 group-hover:opacity-100 transition-opacity z-10">
               {d.count} on {new Date(d.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
             </span>
           </div>
         ))}
       </div>
-      <div className="flex justify-between mt-2.5 text-[10px] text-ink-faint">
+      <div className="flex justify-between mt-2.5 text-[0.625rem] text-ink-faint">
         <span>{new Date(data[0]?.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
         <span>Today</span>
       </div>
@@ -169,7 +169,7 @@ export default function AnalyticsPage() {
                   </span>
                   <div className="text-2xl font-black text-ink tracking-tight">{s.value}</div>
                   <div className="label-eyebrow mt-1">{s.label}</div>
-                  <div className="text-[11px] text-ink-faint mt-0.5">{s.sub}</div>
+                  <div className="text-[0.6875rem] text-ink-faint mt-0.5">{s.sub}</div>
                 </div>
               ))}
             </div>

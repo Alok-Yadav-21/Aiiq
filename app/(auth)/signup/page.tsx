@@ -60,7 +60,7 @@ export default function SignupPage() {
         </p>
         <ul className="space-y-3.5">
           {perks.map((perk) => (
-            <li key={perk} className="flex items-start gap-3 text-[13px] text-ink-secondary leading-relaxed">
+            <li key={perk} className="flex items-start gap-3 text-[0.8125rem] text-ink-secondary leading-relaxed">
               <span className="mt-0.5 h-4 w-4 rounded-full bg-gold-50 border border-gold-200 flex items-center justify-center flex-shrink-0">
                 <Check className="h-2.5 w-2.5 text-gold-700" />
               </span>

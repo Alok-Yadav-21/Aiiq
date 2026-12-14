@@ -61,7 +61,7 @@ export function Sidebar() {
                 key={item.href}
                 href={isLocked ? '/pricing' : item.href}
                 className={cn(
-                  'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors',
+                  'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.8125rem] font-medium transition-colors',
                   isActive
                     ? 'bg-gold-50 text-gold-700 border border-gold-200'
                     : 'text-ink-muted hover:text-ink hover:bg-black/[0.035] border border-transparent'
@@ -79,14 +79,14 @@ export function Sidebar() {
         {stats && (
           <div className="mt-4 surface-sunken p-3.5">
             <div className="flex items-center justify-between mb-2.5">
-              <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.12em] uppercase text-ink-muted">
+              <span className="flex items-center gap-1.5 text-[0.6875rem] font-semibold tracking-[0.12em] uppercase text-ink-muted">
                 <Flame className="h-3.5 w-3.5 text-gold-deep" /> Streak
               </span>
               <span className="text-sm font-bold text-ink">
                 {stats.currentStreak} {stats.currentStreak === 1 ? 'day' : 'days'}
               </span>
             </div>
-            <div className="flex items-center justify-between text-[11px] text-ink-muted">
+            <div className="flex items-center justify-between text-[0.6875rem] text-ink-muted">
               <span>{stats.questionsAnswered} answered</span>
               <span className="font-semibold text-ink-secondary">{stats.accuracy}% correct</span>
             </div>
@@ -97,7 +97,7 @@ export function Sidebar() {
           <Link href="/pricing" className="block mt-3">
             <div className="rounded-xl p-3.5 border border-gold-200 bg-gold-50 hover:border-gold-300 transition-colors">
               <p className="text-xs font-bold text-ink mb-1.5">Upgrade to Pro</p>
-              <p className="text-[11px] text-ink-muted leading-relaxed mb-2">
+              <p className="text-[0.6875rem] text-ink-muted leading-relaxed mb-2">
                 Unlimited subjects, longer quizzes and full analytics.
               </p>
               <span className="text-xs font-bold gradient-text">See plans →</span>
@@ -111,7 +111,7 @@ export function Sidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors',
+                'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.8125rem] font-medium transition-colors',
                 pathname?.startsWith(item.href)
                   ? 'text-gold-700 bg-gold-50'
                   : 'text-ink-muted hover:text-ink hover:bg-black/[0.035]'

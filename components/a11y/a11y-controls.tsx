@@ -55,7 +55,7 @@ export function LightDarkChoice() {
             notify(`${label} theme on`)
           }}
           className={cn(
-            'flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-[14px] font-bold transition-colors',
+            'flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-[0.875rem] font-bold transition-colors',
             on ? 'border-gold-600 bg-gold-50 text-ink' : 'border-line-warm bg-white text-ink-secondary hover:bg-gold-50/60',
           )}
         >
@@ -92,7 +92,7 @@ export function ReadAloudButtons() {
         type="button"
         onClick={() => (speaking ? stopSpeaking() : speak(pageText()))}
         aria-pressed={speaking}
-        className="btn-grad inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold"
+        className="btn-grad inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[0.8125rem] font-semibold"
       >
         {speaking ? <Square className="h-3.5 w-3.5" /> : <Volume2 className="h-4 w-4" />}
         {speaking ? 'Stop reading' : 'Read this page'}
@@ -102,7 +102,7 @@ export function ReadAloudButtons() {
         // Keep the selection: don't let the button steal focus on mouse down.
         onMouseDown={(e) => e.preventDefault()}
         onClick={readSelection}
-        className="inline-flex items-center justify-center gap-2 rounded-xl border border-line-warm bg-white px-3 py-2.5 text-[13px] font-semibold text-ink hover:bg-gold-50"
+        className="inline-flex items-center justify-center gap-2 rounded-xl border border-line-warm bg-white px-3 py-2.5 text-[0.8125rem] font-semibold text-ink hover:bg-gold-50"
       >
         <TextSelect className="h-4 w-4" />
         Read selection
@@ -143,8 +143,8 @@ export function ProfileGrid() {
               <Icon className="h-4 w-4" aria-hidden />
             </span>
             <span className="min-w-0">
-              <span className="block text-[13px] font-bold text-ink">{p.label}</span>
-              <span className="block text-[11.5px] leading-snug text-ink-muted">{p.description}</span>
+              <span className="block text-[0.8125rem] font-bold text-ink">{p.label}</span>
+              <span className="block text-[0.7188rem] leading-snug text-ink-muted">{p.description}</span>
             </span>
           </button>
         )
@@ -165,10 +165,10 @@ export function Row({
   return (
     <div className="py-2.5">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[13.5px] font-medium text-ink">{label}</span>
+        <span className="text-[0.8438rem] font-medium text-ink">{label}</span>
         {children}
       </div>
-      {explain && <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">{explain}</p>}
+      {explain && <p className="mt-1 text-[0.75rem] leading-relaxed text-ink-muted">{explain}</p>}
     </div>
   )
 }
@@ -223,7 +223,7 @@ export function Segmented<T extends string | number>({
         <label
           key={String(o.value)}
           className={cn(
-            'flex-1 cursor-pointer rounded-[10px] px-2 py-1.5 text-center text-[12px] font-semibold transition-colors',
+            'flex-1 cursor-pointer rounded-[10px] px-2 py-1.5 text-center text-[0.75rem] font-semibold transition-colors',
             'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--focus-ring)]',
             value === o.value ? 'bg-ink text-white' : 'text-ink-secondary hover:bg-gold-50',
           )}
@@ -275,7 +275,7 @@ function Stepper({
       >
         <Minus className="h-3.5 w-3.5" />
       </button>
-      <span className="w-12 text-center text-[13px] font-bold tabular-nums text-ink" aria-live="polite">
+      <span className="w-12 text-center text-[0.8125rem] font-bold tabular-nums text-ink" aria-live="polite">
         <span className="a11y-sr-only">{label} </span>
         {display}
       </span>
@@ -335,10 +335,10 @@ export function A11ySettingsSections({ explain = false }: { explain?: boolean })
           />
         </Row>
         <div className="py-2.5">
-          <span className="mb-2 block text-[13.5px] font-medium text-ink">Theme</span>
+          <span className="mb-2 block text-[0.8438rem] font-medium text-ink">Theme</span>
           <Segmented name="Theme" value={s.theme} options={THEMES} onChange={(v) => set({ theme: v })} />
           {explain && (
-            <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">
+            <p className="mt-1 text-[0.75rem] leading-relaxed text-ink-muted">
               Dark theme is easier on the eyes at night and for light sensitivity. Match device follows your phone or computer setting.
             </p>
           )}
@@ -373,7 +373,7 @@ export function A11ySettingsSections({ explain = false }: { explain?: boolean })
           />
         </Row>
         <div className="py-2.5">
-          <span className="mb-2 block text-[13.5px] font-medium text-ink">Read-aloud speed</span>
+          <span className="mb-2 block text-[0.8438rem] font-medium text-ink">Read-aloud speed</span>
           <Segmented name="Read-aloud speed" value={s.speechRate} options={SPEEDS} onChange={(v) => set({ speechRate: v })} />
         </div>
       </section>
@@ -397,10 +397,10 @@ export function A11ySettingsSections({ explain = false }: { explain?: boolean })
       <section>
         <SectionLabel>Time &amp; motion</SectionLabel>
         <div className="py-2.5">
-          <span className="mb-2 block text-[13.5px] font-medium text-ink">Quiz timer</span>
+          <span className="mb-2 block text-[0.8438rem] font-medium text-ink">Quiz timer</span>
           <Segmented name="Quiz timer" value={s.timerMode} options={TIMERS} onChange={(v) => set({ timerMode: v })} />
           {explain && (
-            <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">
+            <p className="mt-1 text-[0.75rem] leading-relaxed text-ink-muted">
               Applies to your own practice quizzes. Live competitive rooms keep the same time for everyone so ranking stays fair.
             </p>
           )}

@@ -334,3 +334,74 @@ html.a11y-dark .force-light-palette {
     scroll-behavior: smooth;
   }
 }
+
+/* Marketing nav with large text: links move into the menu so nothing is cut off. */
+@media (max-width: 1279px) {
+  html[data-a11y-large] .site-desktop-links,
+  html[data-a11y-large] .site-bar-login {
+    display: none !important;
+  }
+  html[data-a11y-large] .site-menu-toggle {
+    display: flex !important;
+  }
+  html[data-a11y-large] .site-mobile-menu {
+    display: flex !important;
+  }
+  html[data-a11y-large] .site-menu-login {
+    display: block !important;
+  }
+}
+@media (max-width: 639px) {
+  html[data-a11y-large] .site-bar-cta {
+    display: none !important;
+  }
+  html[data-a11y-large] .site-menu-cta {
+    display: block !important;
+  }
+}
+
+/* ─── Large text (150%+) keeps every layout inside the screen ────────────────
+   Long words wrap instead of pushing the page sideways, grid and flex items
+   may shrink, and the biggest headings are capped on phones. */
+html[data-a11y-large] :is(h1, h2, h3, h4, p, li, dd, dt, td, th, label, a, span, button) {
+  overflow-wrap: break-word;
+}
+html[data-a11y-large] .grid > *,
+html[data-a11y-large] .flex > * {
+  min-width: 0;
+}
+html[data-a11y-large] .flex.items-baseline {
+  flex-wrap: wrap;
+}
+@media (max-width: 639px) {
+  html[data-a11y-large] :is(h1, .display) {
+    font-size: clamp(28px, 8.5vw, 48px) !important;
+    line-height: 1.05 !important;
+  }
+  html[data-a11y-large] h2 {
+    font-size: clamp(24px, 7vw, 40px) !important;
+    line-height: 1.1 !important;
+  }
+  html[data-a11y-large] .grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+/* Big display headlines are already large: keep them on one line per phrase. */
+@media (min-width: 640px) {
+  html[data-a11y-large] :is(h1, .display) {
+    font-size: clamp(40px, 6.5vw, 96px) !important;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  html[data-a11y-large] .grid.grid-cols-3,
+  html[data-a11y-large] .grid.grid-cols-4,
+  html[data-a11y-large] .grid.md\:grid-cols-3,
+  html[data-a11y-large] .grid.md\:grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+/* Sideways-scrolling chip rows wrap instead, so nothing hides off-screen. */
+html[data-a11y-large] .flex.overflow-x-auto {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
