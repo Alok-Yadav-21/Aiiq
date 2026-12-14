@@ -6,12 +6,43 @@ import bcrypt from 'bcryptjs'
 import crypto from 'crypto'
 import { prisma } from './prisma'
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'allq-dev-secret-please-change-in-production'
-)
-const JWT_REFRESH_SECRET = new TextEncoder().encode(
-  process.env.JWT_REFRESH_SECRET || 'allq-refresh-secret-please-change-in-production'
-)
+/**
+ * JWT signing keys.
+ *
+ * Use JWT_SECRET / JWT_REFRESH_SECRET when they are set. The repo is public, so
+ * a hard-coded fallback would let anyone forge a login token on a deployment
+ * that forgot to set them. In production we therefore derive the fallback key
+ * from DATABASE_URL (a server-only secret) instead; the public dev strings are
+ * only ever used outside production. Web Crypto works in both the Node runtime
+ * and Edge middleware, so both derive the same key.
+ */
+const DEV_ACCESS_SECRET = 'allq-dev-secret-please-change-in-production'
+const DEV_REFRESH_SECRET = 'allq-refresh-secret-please-change-in-production'
+const keyCache = new Map<string, Promise<Uint8Array>>()
+let warnedMissingSecret = false
+
+function resolveKey(kind: 'access' | 'refresh'): Promise<Uint8Array> {
+  const cached = keyCache.get(kind)
+  if (cached) return cached
+  const enc = new TextEncoder()
+  const explicit = kind === 'access' ? process.env.JWT_SECRET : process.env.JWT_REFRESH_SECRET
+  let p: Promise<Uint8Array>
+  if (explicit && explicit.length >= 16) {
+    p = Promise.resolve(enc.encode(explicit))
+  } else if (process.env.NODE_ENV === 'production' && process.env.DATABASE_URL) {
+    if (!warnedMissingSecret) {
+      warnedMissingSecret = true
+      console.warn('[auth] JWT_SECRET / JWT_REFRESH_SECRET not set (or shorter than 16 chars). Using a key derived from DATABASE_URL. Set real secrets in your hosting env.')
+    }
+    p = globalThis.crypto.subtle
+      .digest('SHA-256', enc.encode(`aiiq-jwt-${kind}:${process.env.DATABASE_URL}`))
+      .then((buf) => new Uint8Array(buf))
+  } else {
+    p = Promise.resolve(enc.encode(kind === 'access' ? DEV_ACCESS_SECRET : DEV_REFRESH_SECRET))
+  }
+  keyCache.set(kind, p)
+  return p
+}
 
 export interface JWTPayload {
   sub: string
@@ -58,20 +89,20 @@ export async function createTokens(payload: Omit<JWTPayload, 'iat' | 'exp'>) {
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime(ACCESS_TOKEN_TTL)
-    .sign(JWT_SECRET)
+    .sign(await resolveKey('access'))
 
   const refreshToken = await new SignJWT({ sub: payload.sub, sessionId: payload.sessionId })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('7d')
-    .sign(JWT_REFRESH_SECRET)
+    .sign(await resolveKey('refresh'))
 
   return { accessToken, refreshToken }
 }
 
 export async function verifyAccessToken(token: string): Promise<JWTPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET)
+    const { payload } = await jwtVerify(token, await resolveKey('access'), { algorithms: ['HS256'] })
     return payload as unknown as JWTPayload
   } catch {
     return null
@@ -80,7 +111,7 @@ export async function verifyAccessToken(token: string): Promise<JWTPayload | nul
 
 export async function verifyRefreshToken(token: string) {
   try {
-    const { payload } = await jwtVerify(token, JWT_REFRESH_SECRET)
+    const { payload } = await jwtVerify(token, await resolveKey('refresh'), { algorithms: ['HS256'] })
     return payload as { sub: string; sessionId: string }
   } catch {
     return null
@@ -96,7 +127,23 @@ export async function getSessionFromRequest(req: NextRequest): Promise<JWTPayloa
     : cookieToken
 
   if (!token) return null
-  return verifyAccessToken(token)
+  const payload = await verifyAccessToken(token)
+  if (!payload || !(await isSessionActive(payload))) return null
+  return payload
+}
+
+/**
+ * A signed token is only honoured while its server-side session row is live.
+ * This makes logout and password reset actually end existing sessions instead
+ * of leaving stolen tokens valid until they expire.
+ */
+export async function isSessionActive(payload: JWTPayload): Promise<boolean> {
+  if (!payload.sessionId) return false
+  const session = await prisma.userSession.findUnique({
+    where: { id: payload.sessionId },
+    select: { userId: true, revoked: true, expiresAt: true },
+  })
+  return !!session && !session.revoked && session.userId === payload.sub && session.expiresAt > new Date()
 }
 
 export async function getCurrentUser() {
@@ -105,7 +152,7 @@ export async function getCurrentUser() {
   if (!token) return null
 
   const payload = await verifyAccessToken(token)
-  if (!payload) return null
+  if (!payload || !(await isSessionActive(payload))) return null
 
   const user = await prisma.user.findUnique({
     where: { id: payload.sub },
@@ -128,7 +175,9 @@ export function setAuthCookies(
   // are silently dropped by the browser — which would break login. Basing this
   // on the app URL's protocol (rather than NODE_ENV) keeps local HTTP working
   // while still enforcing Secure on a real HTTPS deployment.
-  const secure = (process.env.NEXT_PUBLIC_APP_URL || '').startsWith('https')
+  // On Vercel the site is always HTTPS, even if NEXT_PUBLIC_APP_URL is unset.
+  const secure =
+    (process.env.NEXT_PUBLIC_APP_URL || '').startsWith('https') || process.env.VERCEL === '1'
 
   res.cookies.set('allq_token', accessToken, {
     httpOnly: true,
@@ -141,7 +190,7 @@ export function setAuthCookies(
   res.cookies.set('allq_refresh', refreshToken, {
     httpOnly: true,
     secure,
-    sameSite: 'lax',
+    sameSite: 'strict', // never needed on cross-site navigations
     maxAge: 60 * 60 * 24 * 7,
     path: '/',
   })

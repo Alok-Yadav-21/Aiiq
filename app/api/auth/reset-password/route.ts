@@ -3,18 +3,21 @@ import { prisma } from '@/lib/prisma'
 import { hashPassword, hashResetToken } from '@/lib/auth'
 import { apiResponse, apiError } from '@/lib/utils'
 import { z } from 'zod'
+import { strongPassword } from '@/lib/validations'
+import { rateLimit, getClientIp } from '@/lib/rate-limit'
 
 const schema = z.object({
-  token: z.string().min(1, 'Reset token is required'),
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters')
-    .regex(/[A-Z]/, 'Must contain at least one uppercase letter')
-    .regex(/[0-9]/, 'Must contain at least one number'),
+  token: z.string().min(1, 'Reset token is required').max(200),
+  password: strongPassword,
 })
 
 export async function POST(req: NextRequest) {
   try {
+    const limit = rateLimit(`reset:ip:${getClientIp(req)}`, 10, 15 * 60 * 1000)
+    if (!limit.allowed) {
+      return apiError('Too many attempts. Please wait a few minutes and try again.', 429)
+    }
+
     const body = await req.json().catch(() => null)
     const parsed = schema.safeParse(body)
 
@@ -61,7 +64,7 @@ export async function POST(req: NextRequest) {
     await prisma.$transaction([
       prisma.user.update({
         where: { id: user.id },
-        data: { passwordHash },
+        data: { passwordHash, failedLoginAttempts: 0, lockedUntil: null },
       }),
       prisma.passwordResetToken.update({
         where: { token: tokenHash },

@@ -2,19 +2,33 @@ import { z } from 'zod'
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 
+// Passwords people reach for first; rejected even when they pass the rules.
+const COMMON_PASSWORDS = new Set([
+  'password1', 'password12', 'password123', 'password1234', 'passw0rd', 'qwerty123', 'qwerty1234',
+  'abc12345', 'abcd1234', 'welcome1', 'welcome123', 'letmein1', 'iloveyou1', 'admin123',
+  'changeme1', '12345678a', 'football1', 'monkey123', 'dragon123', 'sunshine1', 'aiiq1234',
+])
+
+export const strongPassword = z
+  .string()
+  .min(8, 'Password must be at least 8 characters')
+  // bcrypt only uses the first 72 bytes; cap length so long inputs can't be used to burn CPU.
+  .max(72, 'Password must be at most 72 characters')
+  .regex(/[a-z]/, 'Must contain at least one lowercase letter')
+  .regex(/[A-Z]/, 'Must contain at least one uppercase letter')
+  .regex(/[0-9]/, 'Must contain at least one number')
+  .refine((p) => !COMMON_PASSWORDS.has(p.toLowerCase()), 'That password is too common. Please choose another.')
+
+
 export const registerSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters').max(50),
-  email: z.string().email('Invalid email address'),
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters')
-    .regex(/[A-Z]/, 'Must contain at least one uppercase letter')
-    .regex(/[0-9]/, 'Must contain at least one number'),
+  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(50),
+  email: z.string().trim().toLowerCase().email('Invalid email address').max(254),
+  password: strongPassword,
 })
 
 export const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(1, 'Password is required'),
+  email: z.string().email('Invalid email address').max(254),
+  password: z.string().min(1, 'Password is required').max(200),
 })
 
 export const resetPasswordSchema = z.object({
@@ -23,11 +37,7 @@ export const resetPasswordSchema = z.object({
 
 export const newPasswordSchema = z.object({
   token: z.string(),
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters')
-    .regex(/[A-Z]/, 'Must contain at least one uppercase letter')
-    .regex(/[0-9]/, 'Must contain at least one number'),
+  password: strongPassword,
 })
 
 // ─── Subjects ────────────────────────────────────────────────────────────────

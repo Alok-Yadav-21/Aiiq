@@ -113,7 +113,7 @@ export default function SignupPage() {
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-faint" aria-hidden />
                 <input
                   id="su-password" type={showPassword ? 'text' : 'password'}
-                  placeholder="Min 8 characters, 1 uppercase, 1 number"
+                  placeholder="8+ characters, upper & lower case, a number"
                   autoComplete="new-password"
                   aria-invalid={!!errors.password}
                   className="input-light w-full pl-9 pr-10 py-2.5 text-sm"

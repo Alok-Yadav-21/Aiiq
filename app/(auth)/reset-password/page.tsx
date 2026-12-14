@@ -9,15 +9,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/hooks/useToast'
+import { strongPassword } from '@/lib/validations'
 import { Lock, Eye, EyeOff, Zap, XCircle } from 'lucide-react'
 
 const schema = z
   .object({
-    password: z
-      .string()
-      .min(8, 'Password must be at least 8 characters')
-      .regex(/[A-Z]/, 'Must contain at least one uppercase letter')
-      .regex(/[0-9]/, 'Must contain at least one number'),
+    password: strongPassword,
     confirmPassword: z.string(),
   })
   .refine((d) => d.password === d.confirmPassword, {
@@ -119,7 +116,7 @@ function ResetPasswordForm() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <PasswordField id="rp-password" label="New password" show={showPassword} setShow={setShowPassword}
-          error={errors.password?.message} autoComplete="new-password" placeholder="Min 8 chars, 1 uppercase, 1 number"
+          error={errors.password?.message} autoComplete="new-password" placeholder="8+ chars, upper & lower case, a number"
           register={register('password')} />
         <PasswordField id="rp-confirm" label="Confirm new password" show={showConfirm} setShow={setShowConfirm}
           error={errors.confirmPassword?.message} autoComplete="new-password" placeholder="Repeat your new password"
