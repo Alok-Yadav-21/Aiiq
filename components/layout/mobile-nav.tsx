@@ -39,7 +39,7 @@ export function MobileNav() {
                 <span className="absolute top-0 h-0.5 w-6 rounded-full bg-gold-deep" />
               )}
               <item.icon className="h-5 w-5 flex-shrink-0" />
-              <span className="text-[10px] font-medium truncate">{item.label}</span>
+              <span className="text-[0.625rem] font-medium truncate">{item.label}</span>
             </Link>
           )
         })}

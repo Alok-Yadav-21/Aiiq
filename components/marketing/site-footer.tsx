@@ -26,7 +26,7 @@ export function SiteFooter() {
         {/* Brand */}
         <div>
           <p className="text-lg font-black tracking-[0.18em] mb-3">AIIQ</p>
-          <p className="text-[13px] leading-relaxed text-ink-muted max-w-xs">
+          <p className="text-[0.8125rem] leading-relaxed text-ink-muted max-w-xs">
             Turn your own study material into intelligent quizzes, flashcards and notes.
             Grounded strictly in what you upload.
           </p>
@@ -40,7 +40,7 @@ export function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-[13px] text-ink-secondary hover:text-ink transition-colors"
+                    className="text-[0.8125rem] text-ink-secondary hover:text-ink transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -52,7 +52,7 @@ export function SiteFooter() {
       </div>
 
       <div className="mt-10 pt-6 border-t border-line-soft flex flex-col sm:flex-row items-center justify-between gap-3">
-        <p className="text-[11px] tracking-wide text-ink-faint">© 2025 AIIQ</p>
+        <p className="text-[0.6875rem] tracking-wide text-ink-faint">© 2025 AIIQ</p>
         <p className="label-eyebrow text-ink-faint">Learn It. Quiz It. Win It.</p>
       </div>
     </footer>

@@ -64,10 +64,10 @@ export function A11yPanel() {
               <Accessibility className="h-5 w-5" aria-hidden />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 id="a11y-panel-title" className="text-[15px] font-black text-ink">
+              <h2 id="a11y-panel-title" className="text-[0.9375rem] font-black text-ink">
                 Accessibility
               </h2>
-              <p className="text-[12px] text-ink-muted">Make AIIQ work the way you do</p>
+              <p className="text-[0.75rem] text-ink-muted">Make AIIQ work the way you do</p>
             </div>
             <button
               type="button"
@@ -95,12 +95,12 @@ export function A11yPanel() {
             <A11ySettingsSections />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line-warm px-5 py-3 text-[12px]">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line-warm px-5 py-3 text-[0.75rem]">
             <span className="hidden whitespace-nowrap text-ink-muted sm:inline">
               Shortcut{' '}
-              <kbd className="rounded border border-line-warm bg-gold-50 px-1.5 py-0.5 font-sans text-[11px] text-ink">Alt</kbd>{' '}
+              <kbd className="rounded border border-line-warm bg-gold-50 px-1.5 py-0.5 font-sans text-[0.6875rem] text-ink">Alt</kbd>{' '}
               +{' '}
-              <kbd className="rounded border border-line-warm bg-gold-50 px-1.5 py-0.5 font-sans text-[11px] text-ink">A</kbd>
+              <kbd className="rounded border border-line-warm bg-gold-50 px-1.5 py-0.5 font-sans text-[0.6875rem] text-ink">A</kbd>
             </span>
             <button
               type="button"

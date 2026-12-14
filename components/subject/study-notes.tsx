@@ -87,7 +87,7 @@ export function StudyNotes({
         </div>
         <p className="text-sm text-ink-secondary leading-relaxed"><RichText>{summary.overview}</RichText></p>
         {data && (
-          <p className="text-[11px] text-ink-faint mt-4 pt-4 border-t border-line-soft">
+          <p className="text-[0.6875rem] text-ink-faint mt-4 pt-4 border-t border-line-soft">
             From {data.materialCount} {data.materialCount === 1 ? 'material' : 'materials'}
             {data.totalWords > 0 && ` · ${data.totalWords.toLocaleString()} words`}
           </p>
@@ -101,7 +101,7 @@ export function StudyNotes({
           <ul className="space-y-3">
             {summary.keyPoints.map((point, i) => (
               <li key={i} className="flex gap-3 text-sm text-ink-secondary leading-relaxed">
-                <span className="text-[11px] font-bold text-gold-700 tabular-nums pt-0.5 flex-shrink-0">
+                <span className="text-[0.6875rem] font-bold text-gold-700 tabular-nums pt-0.5 flex-shrink-0">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <span><RichText>{point}</RichText></span>

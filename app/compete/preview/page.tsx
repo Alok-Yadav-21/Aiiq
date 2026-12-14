@@ -91,7 +91,7 @@ export default function CompetePreviewPage() {
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <span
                       className={cn(
-                        'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider',
+                        'px-2.5 py-0.5 rounded-full text-[0.625rem] font-bold uppercase tracking-wider',
                         room.status === 'ACTIVE'
                           ? 'bg-danger-tint text-danger'
                           : 'bg-success-tint text-success',
@@ -117,14 +117,14 @@ export default function CompetePreviewPage() {
                         <HelpCircle className="h-3 w-3 text-ink-faint" />
                         {room.questionCount}
                       </div>
-                      <div className="text-[10px] text-ink-faint">Questions</div>
+                      <div className="text-[0.625rem] text-ink-faint">Questions</div>
                     </div>
                     <div className="surface-sunken p-2">
                       <div className="text-xs font-bold text-ink flex items-center justify-center gap-1">
                         <Clock className="h-3 w-3 text-ink-faint" />
                         {formatDuration(room.timeLimitSeconds)}
                       </div>
-                      <div className="text-[10px] text-ink-faint">Duration</div>
+                      <div className="text-[0.625rem] text-ink-faint">Duration</div>
                     </div>
                   </div>
 

@@ -59,7 +59,7 @@ export default function LeaderboardPage() {
               key={p.id}
               onClick={() => setPeriod(p.id)}
               className={cn(
-                'px-4 py-2.5 text-[13px] font-medium border-b-2 -mb-px transition-colors',
+                'px-4 py-2.5 text-[0.8125rem] font-medium border-b-2 -mb-px transition-colors',
                 period === p.id
                   ? 'border-gold-deep text-ink'
                   : 'border-transparent text-ink-muted hover:text-ink',
@@ -90,7 +90,7 @@ export default function LeaderboardPage() {
                   <p className="text-xs font-semibold text-ink truncate max-w-full">
                     {entry.name?.split(' ')[0] || 'User'}
                   </p>
-                  <p className="text-[11px] text-ink-muted">{entry.points} pts</p>
+                  <p className="text-[0.6875rem] text-ink-muted">{entry.points} pts</p>
                   <div
                     className={cn(
                       'w-full rounded-t-xl flex items-start justify-center pt-2 border border-b-0 border-line-warm',
@@ -116,7 +116,7 @@ export default function LeaderboardPage() {
                     <th
                       key={col}
                       className={cn(
-                        'p-4 text-[10px] font-semibold text-ink-muted uppercase tracking-[0.12em]',
+                        'p-4 text-[0.625rem] font-semibold text-ink-muted uppercase tracking-[0.12em]',
                         i === 0 || i === 1 ? 'text-left' : 'text-right',
                         col === 'Quizzes' && 'hidden sm:table-cell',
                       )}
@@ -169,7 +169,7 @@ export default function LeaderboardPage() {
                                 {entry.name || 'Anonymous'}
                                 {isMe && <span className="text-gold-700 text-xs ml-1.5">You</span>}
                               </p>
-                              <p className="text-[11px] text-ink-faint">
+                              <p className="text-[0.6875rem] text-ink-faint">
                                 {entry.questionsAnswered} questions
                                 {entry.streak > 0 && ` · ${entry.streak}-day streak`}
                               </p>

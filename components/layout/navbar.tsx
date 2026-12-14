@@ -44,7 +44,7 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    'relative px-4 py-2 text-[13px] font-medium rounded-xl transition-colors',
+                    'relative px-4 py-2 text-[0.8125rem] font-medium rounded-xl transition-colors',
                     active ? 'text-ink' : 'text-ink-muted hover:text-ink hover:bg-black/[0.03]'
                   )}
                 >
@@ -68,7 +68,7 @@ export function Navbar() {
                 {user.subscription?.plan === 'FREE' && (
                   <Link
                     href="/pricing"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-[0.12em] uppercase text-gold-700 bg-gold-50 border border-gold-200 hover:bg-gold-100 transition-colors"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[0.6875rem] font-semibold tracking-[0.12em] uppercase text-gold-700 bg-gold-50 border border-gold-200 hover:bg-gold-100 transition-colors"
                   >
                     <Sparkles className="h-3 w-3" /> Upgrade
                   </Link>
@@ -83,7 +83,7 @@ export function Navbar() {
                         {user.image ? (
                           <Image src={user.image} alt="" width={28} height={28} className="object-cover" />
                         ) : (
-                          <span className="h-full w-full bg-gradient-to-br from-gold-light to-gold-deep flex items-center justify-center text-white text-[11px] font-bold">
+                          <span className="h-full w-full bg-gradient-to-br from-gold-light to-gold-deep flex items-center justify-center text-white text-[0.6875rem] font-bold">
                             {getInitials(user.name || user.email)}
                           </span>
                         )}
@@ -92,7 +92,7 @@ export function Navbar() {
                         <span className="block text-xs font-semibold text-ink leading-none">
                           {user.name?.split(' ')[0] || 'User'}
                         </span>
-                        <span className="block text-[10px] text-ink-faint leading-none mt-0.5 uppercase tracking-wider">
+                        <span className="block text-[0.625rem] text-ink-faint leading-none mt-0.5 uppercase tracking-wider">
                           {user.subscription?.plan || 'FREE'}
                         </span>
                       </span>

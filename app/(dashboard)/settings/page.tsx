@@ -348,7 +348,7 @@ export default function SettingsPage() {
                   <section>
                     <SectionLabel>Quick profiles</SectionLabel>
                     <ProfileGrid />
-                    <p className="mt-2 text-[12px] leading-relaxed text-ink-muted">
+                    <p className="mt-2 text-[0.75rem] leading-relaxed text-ink-muted">
                       A profile switches on a group of settings at once. Tap it again to turn those settings back off.
                       The Deafblind profile is built for people who use a screen magnifier or a refreshable braille display:
                       very large high-contrast text, no timer or motion, every quiz event announced as text, and vibration

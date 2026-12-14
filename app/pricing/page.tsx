@@ -63,7 +63,7 @@ const FAQ = [
 ]
 
 const Label = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-[11px] font-semibold tracking-[0.28em] text-gold-700">{children}</p>
+  <p className="text-[0.6875rem] font-semibold tracking-[0.28em] text-gold-700">{children}</p>
 )
 
 export default function PricingPage() {
@@ -103,7 +103,7 @@ export default function PricingPage() {
           <h1 className="mt-4 text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[0.98]">
             Choose your <span style={goldText}>battle level</span>
           </h1>
-          <p className="mt-5 text-[15px] text-ink-secondary max-w-xl mx-auto">
+          <p className="mt-5 text-[0.9375rem] text-ink-secondary max-w-xl mx-auto">
             Start free and upgrade when you want more subjects, longer quizzes and full analytics.
           </p>
         </section>
@@ -123,7 +123,7 @@ export default function PricingPage() {
               >
                 {plan.badge && (
                   <span
-                    className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-[10px] font-bold tracking-[0.15em] text-white"
+                    className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-[0.625rem] font-bold tracking-[0.15em] text-white"
                     style={{ background: 'linear-gradient(135deg,#cda06f,#9c6d44)' }}
                   >
                     {plan.badge.toUpperCase()}
@@ -139,11 +139,11 @@ export default function PricingPage() {
                   </div>
 
                   <h3 className={`text-xl font-black ${plan.highlight ? 'text-white' : 'text-ink'}`}>{plan.name}</h3>
-                  <p className={`text-[13px] mt-0.5 ${plan.highlight ? 'text-white/55' : 'text-ink-muted'}`}>{plan.description}</p>
+                  <p className={`text-[0.8125rem] mt-0.5 ${plan.highlight ? 'text-white/55' : 'text-ink-muted'}`}>{plan.description}</p>
 
                   <div className="flex items-baseline gap-1 mt-6 mb-7">
                     <span className="text-4xl font-black" style={plan.highlight ? goldText : { color: 'rgb(var(--ink-rgb))' }}>{plan.price}</span>
-                    <span className={`text-[13px] ${plan.highlight ? 'text-white/50' : 'text-ink-muted'}`}>{plan.period}</span>
+                    <span className={`text-[0.8125rem] ${plan.highlight ? 'text-white/50' : 'text-ink-muted'}`}>{plan.period}</span>
                   </div>
 
                   <ul className="space-y-3">
@@ -154,7 +154,7 @@ export default function PricingPage() {
                         ) : (
                           <X className={`h-[18px] w-[18px] flex-shrink-0 mt-0.5 ${plan.highlight ? 'text-white/25' : 'text-slate-300'}`} />
                         )}
-                        <span className={`text-[13px] ${f.included ? (plan.highlight ? 'text-white/85' : 'text-ink-secondary') : (plan.highlight ? 'text-white/35' : 'text-ink-faint')}`}>
+                        <span className={`text-[0.8125rem] ${f.included ? (plan.highlight ? 'text-white/85' : 'text-ink-secondary') : (plan.highlight ? 'text-white/35' : 'text-ink-faint')}`}>
                           {f.text}
                         </span>
                       </li>
@@ -165,7 +165,7 @@ export default function PricingPage() {
                 <button
                   onClick={() => handleUpgrade(plan.plan)}
                   className={
-                    'mt-7 w-full rounded-full py-3 text-[12px] font-semibold tracking-[0.16em] transition-colors ' +
+                    'mt-7 w-full rounded-full py-3 text-[0.75rem] font-semibold tracking-[0.16em] transition-colors ' +
                     (plan.highlight
                       ? 'text-ink bg-white hover:bg-gold-100'
                       : 'border border-ink hover:bg-ink hover:text-white')
@@ -187,8 +187,8 @@ export default function PricingPage() {
           <div className="max-w-2xl mx-auto space-y-4">
             {FAQ.map((faq) => (
               <div key={faq.q} className="rounded-2xl border border-black/[0.07] bg-white/70 p-5">
-                <p className="font-bold text-[14px] text-ink mb-2">{faq.q}</p>
-                <p className="text-[13px] text-ink-secondary leading-relaxed">{faq.a}</p>
+                <p className="font-bold text-[0.875rem] text-ink mb-2">{faq.q}</p>
+                <p className="text-[0.8125rem] text-ink-secondary leading-relaxed">{faq.a}</p>
               </div>
             ))}
           </div>

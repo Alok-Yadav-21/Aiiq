@@ -226,15 +226,15 @@ export default function CompetePage() {
                   <div className="grid grid-cols-3 gap-2 mb-4 text-center">
                     <div className="surface-sunken p-2">
                       <div className="text-xs font-bold text-ink">{room.questionCount}</div>
-                      <div className="text-[10px] text-ink-faint">Questions</div>
+                      <div className="text-[0.625rem] text-ink-faint">Questions</div>
                     </div>
                     <div className="surface-sunken p-2">
                       <div className="text-xs font-bold text-ink">{formatDuration(room.timeLimitSeconds)}</div>
-                      <div className="text-[10px] text-ink-faint">Duration</div>
+                      <div className="text-[0.625rem] text-ink-faint">Duration</div>
                     </div>
                     <div className="surface-sunken p-2">
                       <div className="text-xs font-bold text-ink">{room._count?.players ?? 0}/{room.maxPlayers}</div>
-                      <div className="text-[10px] text-ink-faint">Players</div>
+                      <div className="text-[0.625rem] text-ink-faint">Players</div>
                     </div>
                   </div>
 

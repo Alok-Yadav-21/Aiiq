@@ -79,7 +79,7 @@ export function NotificationsDropdown() {
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 exit={{ scale: 0 }}
-                className="absolute -top-0.5 -right-0.5 h-4 w-4 bg-allq-purple rounded-full border-2 border-white flex items-center justify-center text-[9px] font-bold text-white"
+                className="absolute -top-0.5 -right-0.5 h-4 w-4 bg-allq-purple rounded-full border-2 border-white flex items-center justify-center text-[0.5625rem] font-bold text-white"
               >
                 {unreadCount > 9 ? '9+' : unreadCount}
               </motion.span>
@@ -146,7 +146,7 @@ export function NotificationsDropdown() {
                         )}
                       </div>
                       <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{n.body}</p>
-                      <p className="text-[10px] text-slate-400 mt-1">{formatRelativeTime(n.createdAt)}</p>
+                      <p className="text-[0.625rem] text-slate-400 mt-1">{formatRelativeTime(n.createdAt)}</p>
                     </div>
                   </DropdownMenu.Item>
                 )

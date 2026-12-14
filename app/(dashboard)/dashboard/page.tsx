@@ -41,8 +41,8 @@ function StatTile({
         </span>
       </div>
       <div className="text-2xl font-black text-ink tracking-tight">{value}</div>
-      <div className="text-[11px] font-semibold tracking-[0.12em] uppercase text-ink-muted mt-1">{label}</div>
-      {sub && <div className="text-[11px] text-ink-faint mt-0.5">{sub}</div>}
+      <div className="text-[0.6875rem] font-semibold tracking-[0.12em] uppercase text-ink-muted mt-1">{label}</div>
+      {sub && <div className="text-[0.6875rem] text-ink-faint mt-0.5">{sub}</div>}
     </div>
   )
 }
@@ -174,10 +174,10 @@ export default function DashboardPage() {
                 <Link key={subject.id} href={`/subjects/${subject.id}`} className="group rounded-[1.25rem]">
                   <div className="surface-card-hover h-full p-5">
                     <div className="flex items-center gap-2 mb-3">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold-50 text-gold-700 border border-gold-200">
+                      <span className="px-2.5 py-0.5 rounded-full text-[0.625rem] font-bold uppercase tracking-wider bg-gold-50 text-gold-700 border border-gold-200">
                         {subject.difficulty}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/[0.04] text-ink-muted">
+                      <span className="px-2.5 py-0.5 rounded-full text-[0.625rem] font-bold uppercase tracking-wider bg-black/[0.04] text-ink-muted">
                         {subject.category}
                       </span>
                     </div>
@@ -247,7 +247,7 @@ export default function DashboardPage() {
                 : (user?.name?.[0] || 'A').toUpperCase()}
             </div>
             <h3 className="mt-3 font-bold text-ink">{user?.name || 'Student'}</h3>
-            <p className="text-[11px] uppercase tracking-[0.12em] text-ink-faint mt-0.5">{plan} plan</p>
+            <p className="text-[0.6875rem] uppercase tracking-[0.12em] text-ink-faint mt-0.5">{plan} plan</p>
             <Link
               href="/settings"
               className="mt-4 inline-flex items-center justify-center w-full py-2 rounded-xl text-xs font-semibold text-ink-secondary border border-line-warm hover:border-gold-300 hover:text-ink transition-colors"
@@ -261,7 +261,7 @@ export default function DashboardPage() {
             <h3 className="text-sm font-bold text-ink flex items-center gap-2 mb-1">
               <Sparkles className="h-4 w-4 text-gold-deep" /> Revise next
             </h3>
-            <p className="text-[11px] text-ink-faint mb-4">Your weakest topics so far.</p>
+            <p className="text-[0.6875rem] text-ink-faint mb-4">Your weakest topics so far.</p>
             {weakest.length === 0 ? (
               <p className="text-xs text-ink-faint leading-relaxed">
                 Complete a quiz and your weakest topics will appear here.
@@ -300,12 +300,12 @@ export default function DashboardPage() {
                   <span className={cn('text-xs font-bold w-4 text-center', i < 3 ? 'text-gold-deep' : 'text-ink-faint')}>
                     {i + 1}
                   </span>
-                  <span className="h-7 w-7 rounded-full bg-gradient-to-br from-gold-light to-gold-deep flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0">
+                  <span className="h-7 w-7 rounded-full bg-gradient-to-br from-gold-light to-gold-deep flex items-center justify-center text-[0.6875rem] font-bold text-white flex-shrink-0">
                     {(e.name || 'U')[0].toUpperCase()}
                   </span>
                   <span className="flex-1 min-w-0">
                     <span className="block text-xs font-semibold text-ink truncate">{e.name}</span>
-                    <span className="block text-[10px] text-ink-faint">{e.accuracy}% accuracy</span>
+                    <span className="block text-[0.625rem] text-ink-faint">{e.accuracy}% accuracy</span>
                   </span>
                   <span className="text-xs font-bold text-ink-secondary">{e.points}</span>
                 </div>

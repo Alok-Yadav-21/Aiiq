@@ -405,11 +405,11 @@ export default function QuizPage() {
             {/* Question */}
             <div className="surface-card p-6 mb-5">
               <div className="flex items-center gap-2 mb-4 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold-50 text-gold-700 border border-gold-200">
+                <span className="px-2.5 py-0.5 rounded-full text-[0.625rem] font-bold uppercase tracking-wider bg-gold-50 text-gold-700 border border-gold-200">
                   {question.difficulty}
                 </span>
                 {question.topicTag && (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/[0.04] text-ink-muted">
+                  <span className="px-2.5 py-0.5 rounded-full text-[0.625rem] font-bold uppercase tracking-wider bg-black/[0.04] text-ink-muted">
                     {question.topicTag}
                   </span>
                 )}
@@ -472,7 +472,7 @@ export default function QuizPage() {
             <ChevronLeft className="h-4 w-4" /> Previous
           </Button>
 
-          <span className="text-[11px] text-ink-faint hidden sm:block">
+          <span className="text-[0.6875rem] text-ink-faint hidden sm:block">
             {question.options ? `Press 1–${question.options.length} to answer` : 'Type your answer'}
           </span>
 
