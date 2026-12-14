@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { useEffect, useState } from 'react'
-import { ProfileGrid, ReadAloudButtons, A11ySettingsSections, SectionLabel } from '@/components/a11y/a11y-controls'
+import { ProfileGrid, ReadAloudButtons, A11ySettingsSections, SectionLabel, LightDarkChoice } from '@/components/a11y/a11y-controls'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import { Button } from '@/components/ui/button'
@@ -337,6 +337,10 @@ export default function SettingsPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
+                  <section>
+                    <SectionLabel>Appearance</SectionLabel>
+                    <LightDarkChoice />
+                  </section>
                   <section>
                     <SectionLabel>Read aloud</SectionLabel>
                     <ReadAloudButtons />

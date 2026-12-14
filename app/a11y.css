@@ -245,9 +245,6 @@ html[data-a11y-large] .app-main {
 html[data-a11y-large] .a11y-fab {
   bottom: 5rem !important;
 }
-html[data-a11y-large] .a11y-fab-panel {
-  bottom: 8.5rem !important;
-}
 
 /* ─── Reading guide (a dimmed mask with a clear band that follows the pointer) */
 .a11y-reading-mask,
@@ -286,4 +283,54 @@ html.a11y-dark .force-light-palette {
   --white-rgb: 255 255 255;
   --black-rgb: 0 0 0;
   --ink-rgb: 17 17 17;
+}
+
+/* ─── Accessibility panel layout ─────────────────────────────────────────────
+   Phones: a bottom sheet across the full width. Tablets and laptops: a card
+   above the button. The inner list scrolls on its own with a finger or
+   trackpad, without dragging the page behind it. */
+.a11y-ui {
+  zoom: var(--a11y-ui-zoom, 1);
+}
+.a11y-fab-panel {
+  position: fixed;
+  z-index: 95;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  max-height: calc(88dvh / var(--a11y-ui-zoom, 1));
+}
+@media (min-width: 640px) {
+  .a11y-fab-panel {
+    left: 1rem;
+    right: auto;
+    bottom: 5rem;
+    width: 23rem;
+    max-height: calc((100dvh - 7rem) / var(--a11y-ui-zoom, 1));
+  }
+}
+.a11y-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+.a11y-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 94;
+  background: rgba(10, 9, 8, 0.45);
+}
+@media (min-width: 640px) {
+  .a11y-sheet-backdrop {
+    display: none;
+  }
+}
+
+/* Smooth scrolling for in-page links and keyboard paging, unless motion is reduced. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion) {
+    scroll-behavior: smooth;
+  }
 }

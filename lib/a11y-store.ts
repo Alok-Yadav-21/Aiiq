@@ -77,7 +77,6 @@ export const PROFILES: Record<
       visualAlerts: true,
       textScale: 175,
       highContrast: true,
-      theme: 'dark',
       reduceMotion: true,
       timerMode: 'off',
     },
