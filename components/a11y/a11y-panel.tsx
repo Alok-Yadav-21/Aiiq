@@ -1,0 +1,115 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useRef } from 'react'
+import { Accessibility, X, RotateCcw } from 'lucide-react'
+import { useA11y } from '@/lib/a11y-store'
+import { A11ySettingsSections, ProfileGrid, ReadAloudButtons, SectionLabel } from './a11y-controls'
+
+/* Floating accessibility button (bottom-left on every page) and its panel. */
+export function A11yPanel() {
+  const open = useA11y((s) => s.panelOpen)
+  const setOpen = useA11y((s) => s.setPanelOpen)
+  const reset = useA11y((s) => s.reset)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const fabRef = useRef<HTMLButtonElement>(null)
+
+  // Focus the panel when it opens; return focus to the button when it closes.
+  useEffect(() => {
+    if (open) panelRef.current?.focus()
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        fabRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, setOpen])
+
+  return (
+    <>
+      {open && (
+        <div
+          ref={panelRef}
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="a11y-panel-title"
+          tabIndex={-1}
+          className="a11y-fab-panel fixed z-[90] left-4 bottom-[9.5rem] lg:bottom-20 flex w-[23rem] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-11rem)] flex-col overflow-hidden rounded-3xl border border-line-card bg-white shadow-pop outline-none animate-slide-up"
+        >
+          <div className="flex items-center gap-3 border-b border-line-warm bg-gold-50 px-5 py-4">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold-600 text-white">
+              <Accessibility className="h-5 w-5" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 id="a11y-panel-title" className="text-[15px] font-black text-ink">
+                Accessibility
+              </h2>
+              <p className="text-[12px] text-ink-muted">Make AIIQ work the way you do</p>
+            </div>
+            <button
+              type="button"
+              aria-label="Close accessibility options"
+              onClick={() => {
+                setOpen(false)
+                fabRef.current?.focus()
+              }}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted hover:bg-black/[0.05] hover:text-ink"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+            <ReadAloudButtons />
+            <section>
+              <SectionLabel>Quick profiles</SectionLabel>
+              <ProfileGrid />
+            </section>
+            <A11ySettingsSections />
+          </div>
+
+          <div className="flex items-center justify-between gap-2 border-t border-line-warm px-5 py-3 text-[12px]">
+            <span className="text-ink-muted">
+              Shortcut{' '}
+              <kbd className="rounded border border-line-warm bg-gold-50 px-1.5 py-0.5 font-sans text-[11px] text-ink">Alt</kbd>{' '}
+              +{' '}
+              <kbd className="rounded border border-line-warm bg-gold-50 px-1.5 py-0.5 font-sans text-[11px] text-ink">A</kbd>
+            </span>
+            <button
+              type="button"
+              onClick={reset}
+              className="inline-flex items-center gap-1 text-ink-muted hover:text-ink"
+            >
+              <RotateCcw className="h-3 w-3" /> Reset
+            </button>
+            <Link
+              href="/settings?tab=accessibility"
+              onClick={() => setOpen(false)}
+              className="font-semibold text-gold-700 hover:underline"
+            >
+              All settings &amp; explanations →
+            </Link>
+          </div>
+        </div>
+      )}
+
+      <button
+        ref={fabRef}
+        type="button"
+        aria-label={open ? 'Close accessibility options' : 'Accessibility options'}
+        aria-expanded={open}
+        title="Accessibility (Alt + A)"
+        onClick={() => setOpen(!open)}
+        className="a11y-fab fixed z-[90] left-4 bottom-24 lg:bottom-4 flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white shadow-pop ring-4 ring-white/70 transition-transform hover:scale-105"
+      >
+        {open ? <X className="h-5 w-5" /> : <Accessibility className="h-6 w-6" />}
+      </button>
+    </>
+  )
+}

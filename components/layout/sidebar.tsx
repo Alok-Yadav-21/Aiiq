@@ -41,7 +41,7 @@ export function Sidebar() {
   const stats = data?.stats
 
   return (
-    <aside className="hidden lg:flex flex-col w-64 min-h-screen border-r border-line-warm bg-white pt-16">
+    <aside className="app-sidebar hidden lg:flex flex-col w-64 min-h-screen border-r border-line-warm bg-white pt-16">
       <div className="flex flex-col h-full p-4">
         <Link
           href="/subjects/new"

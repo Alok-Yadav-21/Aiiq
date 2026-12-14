@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Lexend:wght@400;500;600;700&display=swap');
 
 /* ═══════════════════════════════════════════════════════════════════════════
    AIIQ DESIGN SYSTEM
@@ -10,42 +10,88 @@
    type, champagne-gold accent. Editorial luxury applied to a learning product.
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/* Colours are stored as RGB triplets (--x-rgb) so Tailwind opacity modifiers
+   work and the accessibility themes in a11y.css can retint everything by
+   swapping variables. The named --x variables below derive from them. */
 :root {
   --font-inter: 'Inter', system-ui, sans-serif;
 
   /* Canvas & surfaces */
-  --canvas: #e4e3e0;
-  --sheet: #ffffff;
+  --canvas-rgb: 228 227 224;
+  --white-rgb: 255 255 255;
+  --black-rgb: 0 0 0;
   --sheet-grad-end: #f1f0ee;
   --surface-sunken: #f5f4f2;
 
   /* Ink */
-  --ink: #111111;
-  --ink-secondary: #444444;
-  --ink-muted: #8b8b87;
-  --ink-faint: #b3b3af;
+  --ink-rgb: 17 17 17;
+  --ink-secondary-rgb: 68 68 68;
+  --ink-muted-rgb: 139 139 135;
+  --ink-faint-rgb: 179 179 175;
 
-  /* Champagne / rose-gold accent */
-  --gold-light: #efd9b8;
-  --gold: #cda06f;
-  --gold-deep: #9c6d44;
-  --gold-ink: #8a5e38;
-  --gold-tint: #faf6ef;
-  --gold-gradient: linear-gradient(135deg, #efd9b8 0%, #cda06f 46%, #9c6d44 100%);
+  /* Champagne / rose-gold ramp */
+  --gold-50-rgb: 250 246 239;
+  --gold-100-rgb: 243 234 219;
+  --gold-200-rgb: 231 211 180;
+  --gold-300-rgb: 216 185 138;
+  --gold-400-rgb: 199 158 99;
+  --gold-500-rgb: 181 131 90;
+  --gold-600-rgb: 169 119 75;
+  --gold-700-rgb: 138 94 56;
+  --gold-800-rgb: 111 74 45;
+  --gold-900-rgb: 91 61 38;
+  --gold-light-rgb: 205 160 111;
+  --gold-deep-rgb: 156 109 68;
+
+  /* Warm neutral ramp */
+  --warm-50-rgb: 247 246 244;
+  --warm-100-rgb: 239 238 234;
+  --warm-200-rgb: 228 226 220;
+  --warm-300-rgb: 207 204 196;
+  --warm-400-rgb: 168 164 154;
+  --warm-500-rgb: 139 139 135;
+  --warm-600-rgb: 107 104 98;
+  --warm-700-rgb: 77 74 69;
+  --warm-800-rgb: 46 44 41;
+  --warm-900-rgb: 17 17 17;
 
   /* Hairlines */
   --line: rgba(0, 0, 0, 0.08);
   --line-soft: rgba(0, 0, 0, 0.06);
-  --line-warm: #e6e0d4;
-  --line-card: #ece8e0;
+  --line-warm-rgb: 230 224 212;
+  --line-card-rgb: 236 232 224;
 
-  /* Semantic — muted to sit beside champagne without shouting */
-  --success: #0f9b6c;
-  --success-tint: #e9f7f1;
-  --warning: #b4802a;
-  --warning-tint: #fbf3e4;
-  --danger: #c8443c;
-  --danger-tint: #fbeceb;
+  /* Semantic */
+  --success-rgb: 15 155 108;
+  --success-tint-rgb: 233 247 241;
+  --warning-rgb: 180 128 42;
+  --warning-tint-rgb: 251 243 228;
+  --danger-rgb: 200 68 60;
+  --danger-tint-rgb: 251 236 235;
+
+  /* Named colours used directly in CSS */
+  --canvas: rgb(var(--canvas-rgb));
+  --sheet: rgb(var(--white-rgb));
+  --ink: rgb(var(--ink-rgb));
+  --ink-secondary: rgb(var(--ink-secondary-rgb));
+  --ink-muted: rgb(var(--ink-muted-rgb));
+  --ink-faint: rgb(var(--ink-faint-rgb));
+  --gold-light: #efd9b8;
+  --gold: #cda06f;
+  --gold-deep: #9c6d44;
+  --gold-ink: #8a5e38;
+  --gold-tint: rgb(var(--gold-50-rgb));
+  --gold-gradient: linear-gradient(135deg, #efd9b8 0%, #cda06f 46%, #9c6d44 100%);
+  --gold-text-gradient: var(--gold-gradient);
+  --line-warm: rgb(var(--line-warm-rgb));
+  --line-card: rgb(var(--line-card-rgb));
+  --success: rgb(var(--success-rgb));
+  --success-tint: rgb(var(--success-tint-rgb));
+  --warning: rgb(var(--warning-rgb));
+  --warning-tint: rgb(var(--warning-tint-rgb));
+  --danger: rgb(var(--danger-rgb));
+  --danger-tint: rgb(var(--danger-tint-rgb));
+  --focus-ring: rgba(169, 119, 75, 0.65);
 
   /* Elevation */
   --shadow-sheet: 0 40px 90px -30px rgba(0, 0, 0, 0.18);
@@ -100,7 +146,7 @@ body {
 
 /* Focus ring */
 *:focus-visible {
-  outline: 2px solid rgba(169, 119, 75, 0.65);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -172,7 +218,7 @@ body {
 
   /* Champagne gradient text. */
   .gradient-text {
-    background-image: var(--gold-gradient);
+    background-image: var(--gold-text-gradient);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -206,7 +252,7 @@ body {
   }
   .btn-pill:hover {
     background-color: var(--ink);
-    color: #fff;
+    color: var(--sheet);
   }
 
   /* Form control. */
@@ -233,9 +279,9 @@ body {
   .skeleton-light {
     background: linear-gradient(
       90deg,
-      #eeece8 25%,
-      #e3e0da 50%,
-      #eeece8 75%
+      rgb(var(--warm-100-rgb)) 25%,
+      rgb(var(--warm-200-rgb)) 50%,
+      rgb(var(--warm-100-rgb)) 75%
     );
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
@@ -269,3 +315,4 @@ body {
 .delay-200 { animation-delay: 200ms; }
 .delay-300 { animation-delay: 300ms; }
 .delay-500 { animation-delay: 500ms; }
+

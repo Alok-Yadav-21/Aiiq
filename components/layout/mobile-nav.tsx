@@ -19,7 +19,7 @@ export function MobileNav() {
   const { isStarter } = useAuth()
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-line-warm bg-white/95 backdrop-blur-xl">
+    <nav className="app-mobile-nav lg:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-line-warm bg-white/95 backdrop-blur-xl">
       <div className="flex items-center justify-around h-16 px-2">
         {mobileNav.map((item) => {
           const isActive = pathname?.startsWith(item.href)

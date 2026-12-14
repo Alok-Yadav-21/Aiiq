@@ -10,6 +10,7 @@ import { ChevronDown, LogOut, Settings, LayoutDashboard, Sparkles } from 'lucide
 import { NotificationsDropdown } from '@/components/notifications-dropdown'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import Image from 'next/image'
+import { ThemeToggle } from '@/components/a11y/theme-toggle'
 
 const navLinks = [
   { href: '/dashboard', label: 'Dashboard' },
@@ -35,7 +36,7 @@ export function Navbar() {
           </Link>
 
           {/* Desktop nav */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="app-desktop-links hidden md:flex items-center gap-1">
             {navLinks.map((link) => {
               const active = pathname?.startsWith(link.href)
               return (
@@ -61,6 +62,7 @@ export function Navbar() {
 
           {/* Right side */}
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             {isAuthenticated && user ? (
               <>
                 {user.subscription?.plan === 'FREE' && (

@@ -9,33 +9,19 @@ import type { Config } from 'tailwindcss'
    in the codebase resolves to champagne instead of an off-brand hue.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-const champagne = {
-  50: '#faf6ef',
-  100: '#f3eadb',
-  200: '#e7d3b4',
-  300: '#d8b98a',
-  400: '#c79e63',
-  500: '#b5835a',
-  600: '#a9774b',
-  700: '#8a5e38',
-  800: '#6f4a2d',
-  900: '#5b3d26',
-}
+/* Every colour is an RGB triplet in a CSS variable (see app/globals.css), so the
+   accessibility themes (dark, high contrast, colour-blind) can retint the whole
+   site by swapping variables, and Tailwind opacity modifiers like bg-ink/50 still work. */
+const v = (name: string) => `rgb(var(--${name}-rgb) / <alpha-value>)`
+const ramp = (name: string) =>
+  Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((k) => [k, v(`${name}-${k}`)]))
+
+/* Champagne / rose-gold accent ramp (light values live in :root). */
+const champagne = ramp('gold')
 
 /* Warm neutral ramp. Overrides Tailwind's cool slate/gray so greys sit on the
    same warm axis as the canvas instead of drifting blue. */
-const warm = {
-  50: '#f7f6f4',
-  100: '#efeeea',
-  200: '#e4e2dc',
-  300: '#cfccc4',
-  400: '#a8a49a',
-  500: '#8b8b87',
-  600: '#6b6862',
-  700: '#4d4a45',
-  800: '#2e2c29',
-  900: '#111111',
-}
+const warm = ramp('warm')
 
 const config: Config = {
   content: [
@@ -47,31 +33,33 @@ const config: Config = {
     extend: {
       colors: {
         /* ── Canonical brand tokens ────────────────────────────────────── */
-        canvas: '#e4e3e0',
-        sheet: '#ffffff',
+        canvas: v('canvas'),
+        white: v('white'),
+        black: v('black'),
+        sheet: v('white'),
         ink: {
-          DEFAULT: '#111111',
-          secondary: '#444444',
-          muted: '#8b8b87',
-          faint: '#b3b3af',
+          DEFAULT: v('ink'),
+          secondary: v('ink-secondary'),
+          muted: v('ink-muted'),
+          faint: v('ink-faint'),
         },
         gold: {
           ...champagne,
-          DEFAULT: '#a9774b',
-          light: '#cda06f',
-          deep: '#9c6d44',
+          DEFAULT: champagne[600],
+          light: v('gold-light'),
+          deep: v('gold-deep'),
         },
         line: {
-          DEFAULT: 'rgba(0,0,0,0.08)',
-          soft: 'rgba(0,0,0,0.06)',
-          warm: '#e6e0d4',
-          card: '#ece8e0',
+          DEFAULT: 'var(--line)',
+          soft: 'var(--line-soft)',
+          warm: v('line-warm'),
+          card: v('line-card'),
         },
 
         /* ── Semantic states — muted so they sit beside champagne ──────── */
-        success: { DEFAULT: '#0f9b6c', tint: '#e9f7f1' },
-        warning: { DEFAULT: '#b4802a', tint: '#fbf3e4' },
-        danger: { DEFAULT: '#c8443c', tint: '#fbeceb' },
+        success: { DEFAULT: v('success'), tint: v('success-tint') },
+        warning: { DEFAULT: v('warning'), tint: v('warning-tint') },
+        danger: { DEFAULT: v('danger'), tint: v('danger-tint') },
 
         /* ── Legacy aliases ────────────────────────────────────────────────
            Kept so the existing `allq-*` classes keep rendering while pages are
@@ -80,12 +68,12 @@ const config: Config = {
         allq: {
           purple: champagne[600],
           'purple-dim': champagne[700],
-          cyan: '#cda06f',
+          cyan: v('gold-light'),
           'cyan-dim': champagne[600],
           pink: champagne[500],
-          green: '#0f9b6c',
-          amber: '#b4802a',
-          red: '#c8443c',
+          green: v('success'),
+          amber: v('warning'),
+          red: v('danger'),
         },
 
         /* Collapse off-brand hues onto the champagne ramp site-wide. */
@@ -100,16 +88,16 @@ const config: Config = {
       },
 
       backgroundImage: {
-        'gold-gradient': 'linear-gradient(135deg,#efd9b8 0%,#cda06f 46%,#9c6d44 100%)',
-        'sheet-gradient': 'linear-gradient(180deg,#ffffff 0%,#f1f0ee 100%)',
+        'gold-gradient': 'var(--gold-gradient)',
+        'sheet-gradient': 'linear-gradient(180deg,var(--sheet) 0%,var(--sheet-grad-end) 100%)',
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
       },
 
       boxShadow: {
-        sheet: '0 40px 90px -30px rgba(0,0,0,0.18)',
-        card: '0 2px 16px rgba(45,35,20,0.06)',
-        'card-hover': '0 12px 32px rgba(45,35,20,0.10)',
-        pop: '0 24px 80px rgba(45,35,20,0.18)',
+        sheet: 'var(--shadow-sheet)',
+        card: 'var(--shadow-card)',
+        'card-hover': 'var(--shadow-card-hover)',
+        pop: 'var(--shadow-pop)',
         /* Legacy names — retuned from neon glows to soft champagne lifts. */
         'neon-purple': '0 8px 24px -8px rgba(169,119,75,0.35)',
         'neon-cyan': '0 8px 24px -8px rgba(205,160,111,0.35)',
