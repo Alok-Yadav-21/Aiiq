@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "node server.js",
     "build": "next build",
+    "vercel-build": "prisma generate && prisma db push --skip-generate && next build",
+    "postinstall": "prisma generate",
     "start": "cross-env NODE_ENV=production node server.js",
     "lint": "next lint",
     "prisma:generate": "prisma generate",
