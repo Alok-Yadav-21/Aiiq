@@ -2,6 +2,7 @@
 
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { PAYWALL_ON } from '@/lib/paywall'
 import type { AuthUser } from '@/types'
 
 interface AuthStore {
@@ -98,8 +99,9 @@ export function useAuth() {
     token: store.token,
     isLoading: store.isLoading,
     isAuthenticated: !!store.user,
-    isPro: store.user?.subscription?.plan === 'PRO',
-    isStarter: store.user?.subscription?.plan === 'STARTER' || store.user?.subscription?.plan === 'PRO',
+    // With the paywall off (lib/paywall.ts) every feature is unlocked for everyone.
+    isPro: !PAYWALL_ON || store.user?.subscription?.plan === 'PRO',
+    isStarter: !PAYWALL_ON || store.user?.subscription?.plan === 'STARTER' || store.user?.subscription?.plan === 'PRO',
     register,
     login,
     logout,
