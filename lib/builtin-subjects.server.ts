@@ -2,6 +2,7 @@
 import { randomBytes } from 'crypto'
 import { prisma } from '@/lib/prisma'
 import { QUIZZES } from '@/lib/cyber/quizzes'
+import { MODULES } from '@/lib/cyber/course'
 import { BUILTIN_SUBJECTS, type BuiltinSubjectId } from '@/lib/builtin-subjects'
 
 /** Owner of the built-in subjects. It has no password, so nobody can log in as it. */
@@ -45,11 +46,12 @@ type BankQuestion = {
   topicTag: string | null
 }
 
-const MODULE_TAGS: Record<string, string> = {
-  'cyber-security-and-you': 'Cyber basics',
-  'passwords-and-account-security': 'Passwords',
-  'fake-websites-and-links': 'Fake websites',
-  'privacy-and-digital-footprint': 'Privacy',
+const MODULE_BY_SLUG = new Map(MODULES.map((m) => [m.slug, m]))
+
+function levelDifficulty(level: number, type: string): string {
+  if (level >= 4) return type === 'scenario' ? 'EXPERT' : 'HARD'
+  if (level >= 2) return type === 'scenario' ? 'HARD' : 'MEDIUM'
+  return type === 'scenario' ? 'MEDIUM' : 'EASY'
 }
 
 /** Question bank for a built-in subject, in the same shape as QuestionBank rows. */
@@ -63,8 +65,8 @@ export function builtinQuestions(id: BuiltinSubjectId, fallback: BankQuestion[])
         options: q.options,
         correctAnswer: q.options[q.correctIndex],
         explanation: q.explanation,
-        difficulty: q.type === 'scenario' ? 'MEDIUM' : 'EASY',
-        topicTag: MODULE_TAGS[module] ?? 'Cyber security',
+        difficulty: levelDifficulty(MODULE_BY_SLUG.get(module)?.level ?? 1, q.type),
+        topicTag: MODULE_BY_SLUG.get(module)?.topic ?? 'Cyber security',
       }))
     )
   }

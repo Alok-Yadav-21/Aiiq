@@ -10,6 +10,7 @@ import { Lesson } from '@/components/cyber/lesson'
 import { Flashcards } from '@/components/cyber/flashcards'
 import { ActivityView } from '@/components/cyber/activities'
 import { CyberQuiz } from '@/components/cyber/quiz'
+import { CyberTutor } from '@/components/cyber/tutor'
 import { useToast } from '@/hooks/useToast'
 import { cn } from '@/lib/utils'
 
@@ -150,6 +151,10 @@ export default function CyberModulePage() {
                 </div>
               )}
               {tab === 'quiz' && <CyberQuiz key={mod.slug} slug={mod.slug} />}
+            </div>
+
+            <div className="mt-8">
+              <CyberTutor key={mod.slug} slug={mod.slug} title={mod.title} />
             </div>
           </>
         )}

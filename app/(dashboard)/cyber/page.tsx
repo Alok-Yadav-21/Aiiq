@@ -1,9 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { Award, Clock, Layers, Lock, ShieldCheck, Star, CheckCircle2, ChevronRight } from 'lucide-react'
+import { Award, BookMarked, Clock, Layers, Lock, ShieldCheck, Star, CheckCircle2, ChevronRight } from 'lucide-react'
 import { COURSE, LEVELS, MODULES } from '@/lib/cyber/course'
 import { useCyberProgress } from '@/components/cyber/use-cyber'
+import { CyberTutor } from '@/components/cyber/tutor'
 import { cn } from '@/lib/utils'
 
 export default function CyberCoursePage() {
@@ -18,6 +19,16 @@ export default function CyberCoursePage() {
           <p className="label-eyebrow mb-2">Study cyber security</p>
           <h1 className="display text-3xl sm:text-4xl mb-2">{COURSE.title}</h1>
           <p className="text-sm text-ink-secondary max-w-2xl">{COURSE.description}</p>
+          <div className="flex flex-wrap gap-2 mt-4">
+            {LEVELS.map((l) => (
+              <a key={l.number} href={`#level-${l.number}`} className="rounded-full border border-line-warm bg-white px-3 py-1 text-xs font-semibold text-ink-secondary hover:border-gold-300">
+                L{l.number} · {l.title}
+              </a>
+            ))}
+            <Link href="/cyber/library" className="inline-flex items-center gap-1 rounded-full border border-gold-300 bg-gold-50 px-3 py-1 text-xs font-semibold text-gold-800 hover:border-gold-deep">
+              <BookMarked className="h-3.5 w-3.5" aria-hidden /> Free books and references
+            </Link>
+          </div>
         </div>
 
         {/* Progress summary */}
@@ -36,7 +47,7 @@ export default function CyberCoursePage() {
               </Link>
             )}
             {!next && data.completedCount === data.totalCount && (
-              <p className="mt-4 text-sm font-semibold text-success">Level 1 complete. Well done!</p>
+              <p className="mt-4 text-sm font-semibold text-success">Course complete: all {data.totalCount} modules passed. Well done!</p>
             )}
           </div>
           <div className="surface-card p-5 text-center sm:min-w-[120px]">
@@ -51,6 +62,10 @@ export default function CyberCoursePage() {
           </div>
         </div>
 
+        <div className="mb-9">
+          <CyberTutor />
+        </div>
+
         {/* Levels and modules */}
         {LEVELS.map((level) => {
           const mods = MODULES.filter((m) => m.level === level.number)
@@ -60,7 +75,7 @@ export default function CyberCoursePage() {
                 <h2 id={`level-${level.number}`} className="text-lg font-bold text-ink">
                   Level {level.number} · {level.title}
                 </h2>
-                <span className="text-xs italic text-ink-muted">“{level.subtitle}”</span>
+                <span className="text-xs italic text-ink-muted">“{level.subtitle}” · {mods.filter((m) => bySlug(m.slug)?.status === 'passed').length}/{mods.length} passed</span>
               </div>
               {!level.available || mods.length === 0 ? (
                 <div className="surface-card p-5 flex items-center gap-3 opacity-75">

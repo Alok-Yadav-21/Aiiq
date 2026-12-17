@@ -17,7 +17,7 @@ export interface CourseProgress {
 const FALLBACK: CourseProgress = {
   modules: MODULES.map((m, i) => ({
     slug: m.slug,
-    status: i === 0 ? 'available' : 'locked',
+    status: i === 0 || MODULES[i - 1].level !== m.level ? 'available' : 'locked',
     lessonDone: false,
     flashcardsDone: false,
     activityDone: false,

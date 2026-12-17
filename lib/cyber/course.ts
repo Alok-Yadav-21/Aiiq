@@ -3,8 +3,14 @@
  *
  * Safe to ship to the browser. Quiz questions and answers live server-side in
  * lib/cyber/quizzes.ts so they can't be read from the page bundle.
- * Content is based on UK NCSC public guidance.
+ * Level 1 is based on UK NCSC public guidance. Levels 2-5 live in
+ * lib/cyber/modules/ and credit their sources per module (see lib/cyber/library.ts).
  */
+
+import { LEVEL_2 } from './modules/level2'
+import { LEVEL_3 } from './modules/level3'
+import { LEVEL_4 } from './modules/level4'
+import { LEVEL_5 } from './modules/level5'
 
 export type LessonBlock =
   | { type: 'p'; text: string }
@@ -26,6 +32,8 @@ export interface SafeOrUnsafeActivity {
   kind: 'safe-or-unsafe'
   title: string
   intro: string
+  /** Button labels for [safe, unsafe]. Defaults to Safe / Unsafe. */
+  labels?: [string, string]
   items: { situation: string; safe: boolean; explanation: string }[]
 }
 
@@ -51,7 +59,39 @@ export interface OversharingHuntActivity {
   posts: { id: string; text: string; meta: string; risky: boolean; why: string }[]
 }
 
-export type Activity = SafeOrUnsafeActivity | PasswordLabActivity | UrlInspectorActivity | OversharingHuntActivity
+/** Multiple-choice rounds built around a short scenario, log extract or code snippet. */
+export interface ScenarioRoundsActivity {
+  kind: 'scenarios'
+  title: string
+  intro: string
+  rounds: { context: string; code?: string; prompt: string; options: string[]; correctIndex: number; explanation: string }[]
+}
+
+/** Tap the suspicious lines in a log, inbox or config file. */
+export interface LogHuntActivity {
+  kind: 'log-hunt'
+  title: string
+  intro: string
+  source: string
+  lines: { id: string; text: string; suspicious: boolean; why: string }[]
+}
+
+/** Hands-on cryptography: decode a Caesar cipher, see hashing and encoding in action. */
+export interface CipherLabActivity {
+  kind: 'cipher-lab'
+  title: string
+  intro: string
+  caesar: { ciphertext: string; shift: number; plaintext: string }
+}
+
+export type Activity =
+  | SafeOrUnsafeActivity
+  | PasswordLabActivity
+  | UrlInspectorActivity
+  | OversharingHuntActivity
+  | ScenarioRoundsActivity
+  | LogHuntActivity
+  | CipherLabActivity
 
 export interface CyberModule {
   slug: string
@@ -71,22 +111,24 @@ export interface CyberModule {
 }
 
 export const COURSE = {
-  title: 'Cyber Security Awareness',
+  title: 'Cyber Security: from zero to defender',
   description:
-    'A step-by-step course on staying safe online as a student: passwords, fake links, phishing, scams and more. Each module has a short lesson, flashcards, a hands-on activity and a quiz.',
+    'A complete, free course in five levels: from staying safe online to web security, threat hunting, ethical hacking and careers. Each module has a lesson, flashcards, a hands-on activity, a quiz and an AI tutor. Content is our own writing, based on openly licensed sources that are credited in every module and in the free library.',
 }
 
 export const LEVELS = [
   { number: 1, title: 'Foundations', subtitle: 'Everyday safety', available: true },
-  { number: 2, title: 'Recognising threats', subtitle: 'Spot the attack', available: false },
-  { number: 3, title: 'Protecting and responding', subtitle: 'Take control', available: false },
+  { number: 2, title: 'Recognising threats', subtitle: 'Spot the attack', available: true },
+  { number: 3, title: 'Protecting and responding', subtitle: 'Take control', available: true },
+  { number: 4, title: "Defender's toolkit", subtitle: 'Think like a defender', available: true },
+  { number: 5, title: 'Professional practice', subtitle: 'Go pro', available: true },
 ]
 
 /** Points for each step, awarded once per module. */
 export const POINTS = { lesson: 10, flashcards: 5, activity: 20, quizPass: 50 } as const
 export const QUIZ_PASS_MARK = 70
 
-export const MODULES: CyberModule[] = [
+const LEVEL_1: CyberModule[] = [
   {
     slug: 'cyber-security-and-you',
     number: 1,
@@ -637,6 +679,8 @@ export const MODULES: CyberModule[] = [
   },
 ]
 
+export const MODULES: CyberModule[] = [...LEVEL_1, ...LEVEL_2, ...LEVEL_3, ...LEVEL_4, ...LEVEL_5]
+
 export function getModule(slug: string): CyberModule | undefined {
   return MODULES.find((m) => m.slug === slug)
 }
@@ -644,4 +688,10 @@ export function getModule(slug: string): CyberModule | undefined {
 export function getPreviousModule(slug: string): CyberModule | undefined {
   const i = MODULES.findIndex((m) => m.slug === slug)
   return i > 0 ? MODULES[i - 1] : undefined
+}
+
+/** First module of each level is always open, so experienced learners can jump ahead. */
+export function isLevelStart(slug: string): boolean {
+  const m = getModule(slug)
+  return !!m && MODULES.find((x) => x.level === m.level)?.slug === slug
 }

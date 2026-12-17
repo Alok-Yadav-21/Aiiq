@@ -15,17 +15,23 @@ export interface ModuleProgress {
   passedAt: string | null
 }
 
-/** Full course progress for a user. A module unlocks when the previous one is passed. */
+/**
+ * Full course progress for a user. The first module of each level is always
+ * open; the others unlock when the previous module in that level is passed.
+ */
 export async function getCourseProgress(userId: string) {
   const rows = await prisma.cyberProgress.findMany({ where: { userId } })
   const bySlug = new Map(rows.map((r) => [r.moduleSlug, r]))
 
   let previousPassed = true
+  let previousLevel = 0
   const modules: ModuleProgress[] = MODULES.map((m) => {
     const r = bySlug.get(m.slug)
     const passed = !!r?.passedAt
-    const status: ModuleStatus = passed ? 'passed' : previousPassed ? 'available' : 'locked'
+    const open = previousPassed || m.level !== previousLevel
+    const status: ModuleStatus = passed ? 'passed' : open ? 'available' : 'locked'
     previousPassed = passed
+    previousLevel = m.level
     return {
       slug: m.slug,
       status,
