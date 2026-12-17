@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { cn, getRankBadge, formatRelativeTime } from '@/lib/utils'
+import { ChallengeForm } from '@/components/social/challenge-form'
 import {
   Swords, Trophy, Crown, Clock, CheckCircle, XCircle,
   Zap, Users, Target, Plus, Lock, AlertCircle
@@ -127,6 +128,10 @@ function ChallengeCard({ challenge, userId, onAccept, onDecline }: {
             </div>
           )}
 
+          {isPending && isChallenger && (
+            <p className="text-xs text-slate-500 mt-3">Waiting for {opponent.name || 'them'} to accept…</p>
+          )}
+
           {challenge.status === 'ACCEPTED' && (
             <div className="mt-4 pt-4 border-t border-slate-100">
               <Link href={challenge.roomId ? `/compete/room/${challenge.roomId}` : '/compete'}>
@@ -159,7 +164,8 @@ export default function ChallengesPage() {
       return json.data || []
     },
     enabled: canUseChallenge,
-    refetchInterval: 30000,
+    // Poll often so the sender sees "Play now" soon after the other player accepts.
+    refetchInterval: 5000,
   })
 
   const respondMutation = useMutation({
@@ -235,12 +241,9 @@ export default function ChallengesPage() {
           </h1>
           <p className="text-slate-500 mt-0.5">1v1 direct match challenges</p>
         </div>
-        <Link href="/friends">
-          <Button className="gap-2">
-            <Plus className="h-4 w-4" /> Challenge a friend
-          </Button>
-        </Link>
       </div>
+
+      <ChallengeForm />
 
       {/* Stats row */}
       <div className="grid grid-cols-3 gap-4 mb-8">

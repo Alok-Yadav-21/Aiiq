@@ -4,6 +4,8 @@ import { prisma } from '@/lib/prisma'
 import { getSessionFromRequest, getUserPlan } from '@/lib/auth'
 import { apiResponse, apiError } from '@/lib/utils'
 import { newInviteCode } from '@/lib/battle'
+import { isBuiltinSubject } from '@/lib/builtin-subjects'
+import { ensureBuiltinSubject } from '@/lib/builtin-subjects.server'
 
 const patchSchema = z.object({
   action: z.enum(['accept', 'reject']),
@@ -44,14 +46,13 @@ export async function PATCH(
     }
 
     // Accepting opens a private head-to-head room with both players in it.
-    const subject = challenge.subjectId
+    // No subject picked (or it was deleted): fall back to the ready-made General knowledge quiz.
+    const picked = challenge.subjectId && !isBuiltinSubject(challenge.subjectId)
       ? await prisma.subject.findUnique({ where: { id: challenge.subjectId }, select: { id: true, title: true } })
-      : await prisma.subject.findFirst({
-          where: { OR: [{ creatorId: challenge.senderId }, { isPublic: true }] },
-          orderBy: { createdAt: 'desc' },
-          select: { id: true, title: true },
-        })
-    if (!subject) return apiError('No subject available for this duel', 400)
+      : null
+    const subject = picked ?? (await ensureBuiltinSubject(
+      challenge.subjectId && isBuiltinSubject(challenge.subjectId) ? challenge.subjectId : 'aiiq-builtin-general-knowledge'
+    ))
 
     const room = await prisma.quizRoom.create({
       data: {
