@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHero3D } from '@/components/three/page-hero'
 import { BUILTIN_SUBJECTS } from '@/lib/builtin-subjects'
 import { useState } from 'react'
 import Link from 'next/link'
@@ -108,12 +109,13 @@ export default function FriendsPage() {
 
   return (
     <div className="px-5 py-7 lg:px-9 lg:py-9 max-w-3xl mx-auto">
-      <h1 className="text-3xl font-black text-slate-900 flex items-center gap-3 mb-1">
-        <Users className="h-8 w-8 text-allq-purple" aria-hidden /> Friends
-      </h1>
-      <p className="text-sm text-ink-secondary mb-6">
-        Add friends by email, then invite them to quiz battles, put them on your team, or challenge them to a duel.
-      </p>
+      <PageHero3D
+        scene="network"
+        compact
+        eyebrow={<><Users className="h-3.5 w-3.5" aria-hidden /> Your squad</>}
+        title="Friends"
+        subtitle="Add friends by email, then invite them to quiz battles, put them on your team, or challenge them to a duel."
+      />
 
       <PendingInvites kind="room" />
 

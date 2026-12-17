@@ -3,8 +3,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { ArrowLeft, BookOpen, CheckCircle2, Clock, Gamepad2, Layers, ListChecks, Lock } from 'lucide-react'
-import { LEVELS, getModule, getPreviousModule } from '@/lib/cyber/course'
+import { ArrowLeft, Award, BookOpen, CheckCircle2, Clock, Gamepad2, Layers, ListChecks, Lock, Play, Zap } from 'lucide-react'
+import { LEVELS, POINTS, getModule, getPreviousModule } from '@/lib/cyber/course'
+import { starsFor } from '@/lib/cyber/game'
+import { Stars } from '@/components/cyber/game'
+import { PageHero3D } from '@/components/three/page-hero'
 import { useCyberProgress, useSaveCyberStep } from '@/components/cyber/use-cyber'
 import { Lesson } from '@/components/cyber/lesson'
 import { Flashcards } from '@/components/cyber/flashcards'
@@ -41,7 +44,7 @@ export default function CyberModulePage() {
         { step, score },
         {
           onSuccess: (d) => {
-            if (d.pointsAwarded > 0) toast.success(`+${d.pointsAwarded} points`, 'Progress saved.')
+            if (d.pointsAwarded > 0) toast.success(`+${d.pointsAwarded} XP`, 'Mission progress saved.')
             if (then) {
               setTab(then)
               window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -75,54 +78,80 @@ export default function CyberModulePage() {
     { id: 'quiz', label: 'Quiz', icon: ListChecks, done: progress?.status === 'passed' },
   ]
 
+  const stepXp: Record<Tab, number> = { lesson: POINTS.lesson, flashcards: POINTS.flashcards, activity: POINTS.activity, quiz: POINTS.quizPass }
+  const stars = starsFor(progress?.bestQuizScore)
+  const doneSteps = tabs.filter((t) => t.done).length
+
   return (
-    <div className="app-canvas px-5 py-7 lg:px-9 lg:py-9">
+    <div className="cyber-canvas px-4 py-6 sm:px-5 lg:px-9 lg:py-9">
       <div className="max-w-4xl mx-auto">
-        <Link href="/cyber" className="inline-flex items-center gap-1 text-sm font-semibold text-ink-muted hover:text-ink mb-5">
-          <ArrowLeft className="h-4 w-4" /> Cyber Security course
+        <Link href="/cyber" className="arena-focus inline-flex items-center gap-1 text-sm font-semibold cyber-muted hover:text-white mb-4 rounded-lg">
+          <ArrowLeft className="h-4 w-4" aria-hidden /> World map
         </Link>
 
-        <div className="mb-6">
-          <p className="label-eyebrow mb-2">
-            Level {mod.level} · {level?.title} · Module {mod.number}
-          </p>
-          <h1 className="display text-3xl sm:text-4xl mb-2">{mod.title}</h1>
-          <p className="text-sm text-ink-secondary max-w-2xl">{mod.summary}</p>
-          <p className="inline-flex items-center gap-1 mt-3 text-xs text-ink-muted"><Clock className="h-3.5 w-3.5" /> ~{mod.minutes} min</p>
-        </div>
+        <PageHero3D
+          tone="cyber"
+          scene="shield"
+          compact
+          eyebrow={<>World {mod.level} · {level?.title} · Mission {mod.number}</>}
+          title={mod.title}
+          subtitle={mod.summary}
+          aside={
+            <div className="flex flex-wrap gap-2">
+              <span className="arena-chip"><Clock className="h-3.5 w-3.5" aria-hidden /> ~{mod.minutes} min</span>
+              <span className="arena-chip"><Zap className="h-3.5 w-3.5" aria-hidden /> Up to {POINTS.lesson + POINTS.flashcards + POINTS.activity + POINTS.quizPass} XP</span>
+              <span className="arena-chip"><Award className="h-3.5 w-3.5" aria-hidden /> Badge: {mod.badge.name}</span>
+              {progress?.status === 'passed' && <span className="arena-chip"><Stars count={stars} /> <span className="sr-only">{stars} stars</span></span>}
+            </div>
+          }
+        />
 
         {locked ? (
-          <div className="surface-card p-8 text-center">
-            <Lock className="h-8 w-8 mx-auto mb-3 text-ink-faint" />
-            <h2 className="text-lg font-bold text-ink mb-1">This module is locked</h2>
-            <p className="text-sm text-ink-secondary mb-4">Pass {prev ? `Module ${prev.number}: ${prev.title}` : 'the previous module'} to unlock it.</p>
+          <div className="arena cyber-arena rounded-3xl p-8 text-center">
+            <Lock className="h-10 w-10 mx-auto mb-3 cyber-muted" aria-hidden />
+            <h2 className="text-xl font-black mb-1">Mission locked</h2>
+            <p className="text-sm cyber-muted mb-5">Pass {prev ? `Mission ${prev.number}: ${prev.title}` : 'the previous mission'} to unlock it.</p>
             {prev && (
-              <Link href={`/cyber/${prev.slug}`} className="btn-grad text-white rounded-xl px-5 h-10 inline-flex items-center text-sm font-semibold">
-                Go to Module {prev.number}
+              <Link href={`/cyber/${prev.slug}`} className="arena-focus arena-btn-gold inline-flex items-center gap-2 rounded-2xl px-5 min-h-[48px] text-sm">
+                <Play className="h-4 w-4" aria-hidden /> Play Mission {prev.number}
               </Link>
             )}
           </div>
         ) : (
           <>
-            <ol className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6" role="tablist" aria-label="Module steps">
-              {tabs.map((t, n) => (
-                <li key={t.id} role="presentation">
-                  <button
-                    role="tab"
-                    aria-selected={tab === t.id}
-                    onClick={() => setTab(t.id)}
-                    className={cn(
-                      'w-full flex items-center gap-2 rounded-xl border px-3 h-11 text-sm font-semibold transition-colors',
-                      tab === t.id ? 'border-gold-deep bg-gold-50 text-ink' : 'border-line-warm bg-white text-ink-secondary hover:border-gold-300',
-                    )}
-                  >
-                    {t.done ? <CheckCircle2 className="h-4 w-4 text-success" /> : <t.icon className="h-4 w-4" />}
-                    <span>{n + 1}. {t.label}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
+            {/* Mission step tracker (tabs) */}
+            <div className="arena cyber-arena rounded-3xl px-3 py-4 sm:px-6 sm:py-5 mb-5">
+              <div className="flex items-center justify-between mb-3 px-1">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] cyber-text">Mission progress</p>
+                <p className="text-xs cyber-muted">{doneSteps}/4 steps</p>
+              </div>
+              <div className="relative">
+                <div className="absolute left-[12.5%] right-[12.5%] top-[1.45rem] h-1 rounded-full bg-white/10" aria-hidden>
+                  <div className="h-full rounded-full bg-gradient-to-r from-[#38e1d0] to-[#f1dcb9] transition-all duration-700" style={{ width: `${(Math.max(0, doneSteps - 1) / 3) * 100}%` }} />
+                </div>
+                <ol className="relative grid grid-cols-4 gap-1" role="tablist" aria-label="Mission steps">
+                  {tabs.map((t, n) => (
+                    <li key={t.id} role="presentation" className="flex justify-center">
+                      <button
+                        role="tab"
+                        aria-selected={tab === t.id}
+                        data-done={t.done}
+                        onClick={() => setTab(t.id)}
+                        className="mission-step w-full"
+                      >
+                        <span className="mission-step-disc">
+                          {t.done ? <CheckCircle2 className="h-5 w-5" aria-hidden /> : <t.icon className="h-5 w-5" aria-hidden />}
+                        </span>
+                        <span className="text-xs sm:text-sm font-bold text-white">{n + 1}. {t.label}</span>
+                        <span className={cn('text-[0.68rem] font-bold', t.done ? 'text-[#f1dcb9]' : 'cyber-text')}>{t.done ? 'Done' : `+${stepXp[t.id]} XP`}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
 
+            <div className="rounded-3xl p-3 sm:p-6 text-ink" style={{ background: 'var(--canvas)' }}>
             <div role="tabpanel">
               {tab === 'lesson' && (
                 <Lesson
@@ -152,9 +181,10 @@ export default function CyberModulePage() {
               )}
               {tab === 'quiz' && <CyberQuiz key={mod.slug} slug={mod.slug} />}
             </div>
+            </div>
 
             <div className="mt-8">
-              <CyberTutor key={mod.slug} slug={mod.slug} title={mod.title} />
+              <CyberTutor key={mod.slug} slug={mod.slug} title={mod.title} tone="dark" />
             </div>
           </>
         )}

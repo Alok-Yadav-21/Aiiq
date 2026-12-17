@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHero3D } from '@/components/three/page-hero'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
@@ -96,15 +97,17 @@ export default function SubjectsPage() {
   return (
     <div className="px-5 py-7 lg:px-9 lg:py-9 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
-        <div>
-          <h1 className="text-3xl font-black text-slate-900">Subjects</h1>
-          <p className="text-slate-500 mt-0.5">Browse, create, and master any subject</p>
-        </div>
-        <Button onClick={() => setShowCreate(true)}>
-          <Plus className="h-4 w-4" /> New Subject
-        </Button>
-      </div>
+      <PageHero3D
+        scene="study"
+        compact
+        eyebrow={<>📚 Your library</>}
+        title="Subjects"
+        subtitle="Browse, create, and master any subject. Upload notes and AIIQ turns them into quizzes."
+      >
+        <button onClick={() => setShowCreate(true)} className="arena-focus arena-btn-gold inline-flex items-center gap-2 rounded-2xl px-5 min-h-[48px] text-sm">
+          <Plus className="h-4 w-4" aria-hidden /> New Subject
+        </button>
+      </PageHero3D>
 
       {/* Tabs */}
       <div className="flex gap-2 mb-6">

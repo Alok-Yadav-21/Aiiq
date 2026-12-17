@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHero3D } from '@/components/three/page-hero'
 import { Suspense, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'next/navigation'
@@ -100,14 +101,23 @@ export default function DashboardPage() {
         {/* ─── Main column ─────────────────────────────────────────── */}
         <div className="min-w-0">
           {/* Header */}
-          <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="mb-7">
-            <p className="label-eyebrow mb-2">{today}</p>
-            <h1 className="display text-3xl sm:text-4xl mb-2">Welcome back, {firstName}.</h1>
-            <p className="text-sm text-ink-secondary max-w-lg leading-relaxed">
-              {hasStudied
+          <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
+            <PageHero3D
+              scene="study"
+              compact
+              eyebrow={today}
+              title={<>Welcome back, <span className="arena-gold-text">{firstName}</span>.</>}
+              subtitle={hasStudied
                 ? 'Pick up a subject, or close a weak spot from the list on the right.'
                 : 'Create a subject, upload your material, and AIIQ will turn it into questions.'}
-            </p>
+            >
+              <Link href="/subjects" className="arena-focus arena-btn-gold inline-flex items-center gap-2 rounded-2xl px-5 min-h-[48px] text-sm">
+                <BookOpen className="h-4 w-4" aria-hidden /> My subjects
+              </Link>
+              <Link href="/cyber" className="arena-focus arena-btn-ghost inline-flex items-center gap-2 rounded-2xl px-5 min-h-[48px] text-sm">
+                🛡️ Cyber Academy
+              </Link>
+            </PageHero3D>
           </motion.div>
 
           {/* Stats — all derived from real quiz history */}

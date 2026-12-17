@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import './a11y.css'
 import './arena.css'
+import './game.css'
 import { Providers } from './providers'
 
 export const metadata: Metadata = {
