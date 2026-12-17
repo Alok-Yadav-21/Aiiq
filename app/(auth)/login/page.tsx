@@ -10,12 +10,14 @@ import { loginSchema, type LoginInput } from '@/lib/validations'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import { Button } from '@/components/ui/button'
+import { AuthSwitchLink } from '@/components/auth/auth-switch-link'
+import { safeCallbackUrl } from '@/lib/utils'
 import { Eye, EyeOff, Mail, Lock } from 'lucide-react'
 
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const callbackUrl = searchParams?.get('callbackUrl') || '/dashboard'
+  const callbackUrl = safeCallbackUrl(searchParams?.get('callbackUrl'))
   const { login } = useAuth()
   const { toast } = useToast()
   const [showPassword, setShowPassword] = useState(false)
@@ -127,7 +129,7 @@ export default function LoginPage() {
 
       <p className="text-center text-sm text-ink-muted mt-6">
         Don&apos;t have an account?{' '}
-        <Link href="/signup" className="text-gold-700 hover:underline font-semibold">Sign up free</Link>
+        <AuthSwitchLink to="/signup" className="text-gold-700 hover:underline font-semibold">Sign up free</AuthSwitchLink>
       </p>
     </motion.div>
   )

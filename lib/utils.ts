@@ -112,3 +112,13 @@ export function apiResponse<T>(data: T, status = 200) {
 export function apiError(message: string, status = 400) {
   return Response.json({ success: false, error: message }, { status })
 }
+
+/**
+ * Where to send someone after login or signup. Only same-site paths are
+ * allowed (no "//evil.com" or absolute URLs), so the link can't be abused
+ * to bounce people to another site.
+ */
+export function safeCallbackUrl(raw: string | null | undefined, fallback = '/dashboard'): string {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) return fallback
+  return raw
+}
