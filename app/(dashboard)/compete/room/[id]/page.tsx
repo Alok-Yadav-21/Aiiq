@@ -14,6 +14,8 @@ import {
   XCircle, UserPlus, Copy, Lock, Shield, Play, RotateCcw, Share2, Mail,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { whatsappUrl, inviteMessage } from '@/lib/share'
+import { WhatsAppIcon } from '@/components/social/challenge-form'
 
 type Phase = 'lobby' | 'countdown' | 'question' | 'reveal' | 'results' | 'cancelled'
 
@@ -488,7 +490,7 @@ export default function QuizRoomPage() {
     try {
       await navigator.share({
         title: s.room.title,
-        text: `Quiz me on ${s.room.subject.title} on AIIQ! Room code ${s.room.inviteCode}`,
+        text: inviteMessage(s.room.subject.title, s.room.inviteCode, '', s.room.maxPlayers === 2).split('\n')[0],
         url: shareLink,
       })
     } catch { /* closed the share sheet */ }
@@ -547,6 +549,16 @@ export default function QuizRoomPage() {
         <div className="flex flex-wrap gap-2 mt-4">
           <Button size="sm" variant="secondary" onClick={() => setShowInvite(true)}><UserPlus className="h-4 w-4" aria-hidden /> Invite friends</Button>
           {shareLink && <Button size="sm" variant="ghost" onClick={() => copy(shareLink, 'Invite link')}><Copy className="h-4 w-4" aria-hidden /> Copy invite link</Button>}
+          {shareLink && (
+            <a
+              href={whatsappUrl(inviteMessage(s.room.subject.title, s.room.inviteCode, shareLink, s.room.maxPlayers === 2))}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              <WhatsAppIcon /> WhatsApp
+            </a>
+          )}
           {shareLink && canShare && <Button size="sm" variant="ghost" onClick={share}><Share2 className="h-4 w-4" aria-hidden /> Share</Button>}
         </div>
         {shareLink && (
