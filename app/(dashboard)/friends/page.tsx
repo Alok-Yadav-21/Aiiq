@@ -1,5 +1,6 @@
 'use client'
 
+import { BUILTIN_SUBJECTS } from '@/lib/builtin-subjects'
 import { useState } from 'react'
 import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -213,7 +214,8 @@ export default function FriendsPage() {
           onChange={(e) => setSubjectId(e.target.value)}
           className="input-light w-full rounded-xl px-4 py-2.5 text-sm mb-4"
         >
-          <option value="">Any subject</option>
+          <option value="">Any subject (General knowledge)</option>
+          {BUILTIN_SUBJECTS.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
           {(subjects || []).map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
         </select>
         <div className="flex gap-3">

@@ -160,8 +160,11 @@ export default function CompetePage() {
           </div>
           <Button type="submit" variant="secondary" disabled={!joinCode || joiningCode || !canAccess}>Join with code</Button>
         </form>
+        <Link href="/challenges">
+          <Button variant="secondary"><Swords className="h-4 w-4" aria-hidden /> 1-on-1 challenge</Button>
+        </Link>
         <Link href="/friends">
-          <Button variant="ghost"><UserPlus className="h-4 w-4" aria-hidden /> Friends &amp; challenges</Button>
+          <Button variant="ghost"><UserPlus className="h-4 w-4" aria-hidden /> Friends</Button>
         </Link>
       </div>
 
