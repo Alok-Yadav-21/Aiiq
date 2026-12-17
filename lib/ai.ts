@@ -442,3 +442,14 @@ export async function streamChat(
 export async function extractTextFromContent(text: string): Promise<string> {
   return text.trim().replace(/\s+/g, ' ')
 }
+
+/** Plain (non-streaming) chat reply with a custom system prompt. Used by the cyber tutor. */
+export async function chatReply(messages: ChatMessage[], system: string, maxOutputTokens = 900): Promise<string> {
+  const client = getClient()
+  const res = await client.models.generateContent({
+    model: MODEL,
+    contents: toGeminiContents(messages),
+    config: { systemInstruction: system, maxOutputTokens, temperature: 0.4, ...NO_THINKING },
+  })
+  return res.text || ''
+}

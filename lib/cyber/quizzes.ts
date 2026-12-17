@@ -15,9 +15,12 @@ export interface CyberQuizQuestion {
   explanation: string
 }
 
+import { QUIZZES_L2_L3 } from './quiz-bank/levels-2-3'
+import { QUIZZES_L4_L5 } from './quiz-bank/levels-4-5'
+
 const TF = ['True', 'False']
 
-export const QUIZZES: Record<string, CyberQuizQuestion[]> = {
+const LEVEL_1_QUIZZES: Record<string, CyberQuizQuestion[]> = {
   'cyber-security-and-you': [
     { id: 'm1q1', type: 'mcq', prompt: 'Why are university students an attractive target for online criminals?', options: ['They usually have large savings', 'They open many new accounts and receive predictable payments, so scams feel believable', "Universities publish students' passwords", 'Students are only targeted by people they know'], correctIndex: 1, explanation: 'New accounts, loan instalments, job and housing searches and public social media make generic scams look timely and real.' },
     { id: 'm1q2', type: 'mcq', prompt: 'Ransomware locks your laptop the night before a deadline. Which part of security has been broken?', options: ['Confidentiality', 'Integrity', 'Availability', 'Authentication'], correctIndex: 2, explanation: 'You cannot get to your work when you need it, so availability is broken.' },
@@ -67,3 +70,28 @@ export const QUIZZES: Record<string, CyberQuizQuestion[]> = {
     { id: 'm4q10', type: 'scenario', prompt: 'What is a good first step?', scenario: 'You want to see what a stranger could learn about you online.', options: ['Search your full name, usernames and email address', 'Delete all your accounts immediately', 'Post your details to compare', 'Nothing can be found anyway'], correctIndex: 0, explanation: 'Searching yourself shows what is publicly visible, so you know what to tighten.' },
   ],
 }
+
+/** Stable small hash, so a question always gets the same option order. */
+function hash(text: string): number {
+  let h = 0
+  for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) >>> 0
+  return h
+}
+
+/**
+ * Moves the correct option to a position picked from the question id, so the
+ * right answer is spread evenly across A-D instead of clustering. True/false
+ * questions keep their order.
+ */
+function balance(q: CyberQuizQuestion): CyberQuizQuestion {
+  if (q.type === 'true_false' || q.options.length < 3) return q
+  const target = hash(q.id) % q.options.length
+  if (target === q.correctIndex) return q
+  const options = [...q.options]
+  ;[options[target], options[q.correctIndex]] = [options[q.correctIndex], options[target]]
+  return { ...q, options, correctIndex: target }
+}
+
+export const QUIZZES: Record<string, CyberQuizQuestion[]> = Object.fromEntries(
+  Object.entries({ ...LEVEL_1_QUIZZES, ...QUIZZES_L2_L3, ...QUIZZES_L4_L5 }).map(([slug, qs]) => [slug, qs.map(balance)]),
+)
