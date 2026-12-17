@@ -5,6 +5,8 @@ import { createRoomSchema } from '@/lib/validations'
 import { apiResponse, apiError } from '@/lib/utils'
 import { newInviteCode } from '@/lib/battle'
 import { subjectReadableBy } from '@/lib/social'
+import { isBuiltinSubject } from '@/lib/builtin-subjects'
+import { ensureBuiltinSubject } from '@/lib/builtin-subjects.server'
 
 export async function GET(req: NextRequest) {
   try {
@@ -54,10 +56,12 @@ export async function POST(req: NextRequest) {
     const parsed = createRoomSchema.safeParse(body)
     if (!parsed.success) return apiError(parsed.error.errors[0].message, 400)
 
-    const subject = await prisma.subject.findFirst({
-      where: { id: parsed.data.subjectId, OR: subjectReadableBy(payload.sub) },
-      select: { id: true, title: true },
-    })
+    const subject = isBuiltinSubject(parsed.data.subjectId)
+      ? await ensureBuiltinSubject(parsed.data.subjectId)
+      : await prisma.subject.findFirst({
+          where: { id: parsed.data.subjectId, OR: subjectReadableBy(payload.sub) },
+          select: { id: true, title: true },
+        })
     if (!subject) return apiError('Subject not found', 404)
 
     const room = await prisma.quizRoom.create({

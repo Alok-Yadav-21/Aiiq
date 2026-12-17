@@ -10,6 +10,8 @@ import { registerSchema, type RegisterInput } from '@/lib/validations'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import { Button } from '@/components/ui/button'
+import { AuthSwitchLink } from '@/components/auth/auth-switch-link'
+import { safeCallbackUrl } from '@/lib/utils'
 import { Eye, EyeOff, Mail, Lock, User, Check } from 'lucide-react'
 
 const perks = [
@@ -35,7 +37,7 @@ export default function SignupPage() {
     try {
       await registerUser(data.name, data.email, data.password)
       toast.success('Account created', 'Welcome to AIIQ.')
-      router.push('/dashboard')
+      router.push(safeCallbackUrl(new URLSearchParams(window.location.search).get('callbackUrl')))
     } catch (err: unknown) {
       toast.error('Signup failed', err instanceof Error ? err.message : 'Please try again')
     }
@@ -144,7 +146,7 @@ export default function SignupPage() {
 
         <p className="text-center text-sm text-ink-muted mt-5">
           Already have an account?{' '}
-          <Link href="/login" className="text-gold-700 hover:underline font-semibold">Sign in</Link>
+          <AuthSwitchLink to="/login" className="text-gold-700 hover:underline font-semibold">Sign in</AuthSwitchLink>
         </p>
       </motion.div>
     </div>

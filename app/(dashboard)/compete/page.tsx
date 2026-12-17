@@ -16,6 +16,7 @@ import {
   Play, Lock, Crown, TrendingUp, Zap, Globe, UserPlus, Shield
 } from 'lucide-react'
 import { PendingInvites } from '@/components/social/pending-invites'
+import { BUILTIN_SUBJECTS } from '@/lib/builtin-subjects'
 import { formatDuration, cn } from '@/lib/utils'
 import { createRoomSchema, type CreateRoomInput } from '@/lib/validations'
 import { useForm } from 'react-hook-form'
@@ -331,13 +332,27 @@ export default function CompetePage() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-slate-700">Subject</label>
-            <select {...register('subjectId')} className="input-light w-full rounded-xl px-4 py-3 text-sm">
+            <label htmlFor="room-subject" className="text-sm font-medium text-slate-700">Subject</label>
+            <select id="room-subject" {...register('subjectId')} className="input-light w-full rounded-xl px-4 py-3 text-sm">
               <option value="">Select a subject...</option>
-              {subjects?.map((s: any) => (
-                <option key={s.id} value={s.id} className="bg-white">{s.title}</option>
-              ))}
+              <optgroup label="Ready-made (no upload needed)">
+                {BUILTIN_SUBJECTS.map((s) => (
+                  <option key={s.id} value={s.id} className="bg-white">{s.title}</option>
+                ))}
+              </optgroup>
+              {!!subjects?.length && (
+                <optgroup label="Your subjects and public subjects">
+                  {subjects.map((s: any) => (
+                    <option key={s.id} value={s.id} className="bg-white">{s.title}</option>
+                  ))}
+                </optgroup>
+              )}
             </select>
+            {subjects && !subjects.length && (
+              <p className="text-xs text-slate-500">
+                Want questions from your own notes? <a href="/subjects/new" className="underline">Create a subject</a> and upload material first.
+              </p>
+            )}
             {errors.subjectId && <p className="text-xs text-allq-red">{errors.subjectId.message}</p>}
           </div>
 

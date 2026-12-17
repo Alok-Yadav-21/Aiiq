@@ -10,6 +10,8 @@
  * the unused time, which skips the rest of that question for everyone.
  */
 import { prisma } from '@/lib/prisma'
+import { isBuiltinSubject } from '@/lib/builtin-subjects'
+import { builtinQuestions } from '@/lib/builtin-subjects.server'
 
 export const COUNTDOWN_MS = 5_000
 export const REVEAL_MS = 4_000
@@ -79,6 +81,10 @@ export function perQuestionMs(timeLimitSeconds: number, questionCount: number) {
 
 /** Picks questions from the subject's bank; falls back to a general set. */
 export async function pickQuestions(subjectId: string, count: number, durationMs: number): Promise<BattleQuestion[]> {
+  if (isBuiltinSubject(subjectId)) {
+    const pool = builtinQuestions(subjectId, FALLBACK_QUESTIONS).sort(() => Math.random() - 0.5).slice(0, count)
+    return pool.map((q) => ({ ...q, durationMs }))
+  }
   const bank = await prisma.questionBank.findMany({
     where: { subjectId, isActive: true },
     select: {

@@ -18,14 +18,14 @@ export async function middleware(request: NextRequest) {
   if (isProtected) {
     if (!token) {
       const loginUrl = new URL('/login', request.url)
-      loginUrl.searchParams.set('callbackUrl', pathname)
+      loginUrl.searchParams.set('callbackUrl', pathname + request.nextUrl.search)
       return NextResponse.redirect(loginUrl)
     }
 
     const payload = await verifyAccessToken(token)
     if (!payload) {
       const loginUrl = new URL('/login', request.url)
-      loginUrl.searchParams.set('callbackUrl', pathname)
+      loginUrl.searchParams.set('callbackUrl', pathname + request.nextUrl.search)
       return NextResponse.redirect(loginUrl)
     }
   }
@@ -33,7 +33,10 @@ export async function middleware(request: NextRequest) {
   if (isAuthRoute && token) {
     const payload = await verifyAccessToken(token)
     if (payload) {
-      return NextResponse.redirect(new URL('/dashboard', request.url))
+      // Already signed in: go where the link was heading (e.g. a battle invite), else the dashboard.
+      const cb = request.nextUrl.searchParams.get('callbackUrl')
+      const dest = cb && cb.startsWith('/') && !cb.startsWith('//') && !cb.startsWith('/\\') ? cb : '/dashboard'
+      return NextResponse.redirect(new URL(dest, request.url))
     }
   }
 

@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge'
 import { Modal } from '@/components/ui/modal'
 import {
   Users, Trophy, Clock, CheckCircle, Loader2, Zap, ChevronLeft, Crown,
-  XCircle, UserPlus, Copy, Lock, Shield, Play,
+  XCircle, UserPlus, Copy, Lock, Shield, Play, RotateCcw, Share2, Mail,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -189,6 +189,18 @@ export default function QuizRoomPage() {
     router.push('/compete')
   }
 
+  const rematch = async () => {
+    setBusy(true)
+    try {
+      const res = await post(`/api/rooms/${roomId}/rematch`, {})
+      toast.success('Rematch room ready', res.invited ? 'Everyone from this battle has been invited.' : undefined)
+      router.push(`/compete/room/${res.id}`)
+    } catch (err) {
+      toast.error('Rematch', err instanceof Error ? err.message : 'Try again')
+      setBusy(false)
+    }
+  }
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]" role="status">
@@ -264,13 +276,17 @@ export default function QuizRoomPage() {
           ))}
         </ol>
 
-        <div className="flex gap-3">
+        {me && <RematchOffer roomId={roomId} />}
+
+        <div className="flex flex-wrap gap-3">
           <Button variant="secondary" className="flex-1" onClick={() => router.push('/compete')}>
             <ChevronLeft className="h-4 w-4" /> Back to Compete
           </Button>
-          <Button className="flex-1" onClick={() => router.push('/dashboard')}>
-            <Trophy className="h-4 w-4" /> Dashboard
-          </Button>
+          {me && (
+            <Button className="flex-1" onClick={rematch} loading={busy} disabled={busy}>
+              <RotateCcw className="h-4 w-4" aria-hidden /> Rematch
+            </Button>
+          )}
         </div>
       </div>
     )
@@ -467,6 +483,16 @@ export default function QuizRoomPage() {
   const copy = async (text: string, what: string) => {
     try { await navigator.clipboard.writeText(text); toast.success(`${what} copied`) } catch { toast.error('Copy failed', text) }
   }
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+  const share = async () => {
+    try {
+      await navigator.share({
+        title: s.room.title,
+        text: `Quiz me on ${s.room.subject.title} on AIIQ! Room code ${s.room.inviteCode}`,
+        url: shareLink,
+      })
+    } catch { /* closed the share sheet */ }
+  }
 
   const PlayerCard = ({ p }: { p: Player }) => (
     <li className={cn('surface-card rounded-xl p-4 flex items-center gap-3 border', p.userId === user?.id ? 'border-allq-purple/40' : 'border-slate-200')}>
@@ -521,7 +547,13 @@ export default function QuizRoomPage() {
         <div className="flex flex-wrap gap-2 mt-4">
           <Button size="sm" variant="secondary" onClick={() => setShowInvite(true)}><UserPlus className="h-4 w-4" aria-hidden /> Invite friends</Button>
           {shareLink && <Button size="sm" variant="ghost" onClick={() => copy(shareLink, 'Invite link')}><Copy className="h-4 w-4" aria-hidden /> Copy invite link</Button>}
+          {shareLink && canShare && <Button size="sm" variant="ghost" onClick={share}><Share2 className="h-4 w-4" aria-hidden /> Share</Button>}
         </div>
+        {shareLink && (
+          <p className="text-xs text-ink-muted mt-3">
+            Anyone with the link can join, even friends without an account yet: they sign up and land straight in this room.
+          </p>
+        )}
       </div>
 
       {s.room.teamMode ? (
@@ -590,6 +622,8 @@ function InviteFriendsModal({ open, onClose, roomId, teamMode, defaultTeam, excl
 }) {
   const { toast } = useToast()
   const [picked, setPicked] = useState<string[]>([])
+  const [email, setEmail] = useState('')
+  const [sending, setSending] = useState(false)
   const [team, setTeam] = useState(defaultTeam)
   const { data } = useQuery({
     queryKey: ['friends'],
@@ -598,22 +632,33 @@ function InviteFriendsModal({ open, onClose, roomId, teamMode, defaultTeam, excl
   })
   const friends = (data?.friends ?? []).filter((f) => !exclude.includes(f.id))
 
+  const emails = email.split(/[\s,;]+/).map((e) => e.trim()).filter(Boolean)
   const send = async () => {
+    setSending(true)
     try {
-      const res = await post(`/api/rooms/${roomId}/invites`, { userIds: picked, team: teamMode ? team : undefined })
-      toast.success(`Invite${res.sent > 1 ? 's' : ''} sent`, 'Your friends get a notification with a link to this room.')
+      const res = await post(`/api/rooms/${roomId}/invites`, { userIds: picked, emails, team: teamMode ? team : undefined })
+      const missed = (res.notFound as string[] | undefined) ?? []
+      toast.success(
+        `Invite${res.sent > 1 ? 's' : ''} sent`,
+        missed.length
+          ? `No account for ${missed.join(', ')}. Send them the invite link instead.`
+          : 'They get a notification with a link to this room.'
+      )
       setPicked([])
+      setEmail('')
       onClose()
     } catch (err) {
       toast.error('Invites not sent', err instanceof Error ? err.message : 'Try again')
+    } finally {
+      setSending(false)
     }
   }
 
   return (
-    <Modal open={open} onOpenChange={(o) => !o && onClose()} title="Invite friends" description="Friends you invite can join even if the room is private.">
+    <Modal open={open} onOpenChange={(o) => !o && onClose()} title="Invite friends" description="People you invite can join even if the room is private, and their scores show on the same leaderboard.">
       {friends.length === 0 ? (
         <p className="text-sm text-slate-600 mb-4">
-          No friends to invite yet. Add friends on the <a href="/friends" className="underline">Friends</a> page, or share the room code.
+          No friends on your list yet. Invite someone by email below, or share the room link.
         </p>
       ) : (
         <fieldset className="mb-4">
@@ -635,7 +680,30 @@ function InviteFriendsModal({ open, onClose, roomId, teamMode, defaultTeam, excl
           </ul>
         </fieldset>
       )}
-      {teamMode && friends.length > 0 && (
+      <div className="mb-4">
+        <label htmlFor="invite-email" className="block text-sm font-semibold text-slate-900 mb-1.5">
+          {friends.length ? 'Or invite by email' : 'Invite by email'}
+        </label>
+        <div className="relative">
+          <Mail className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
+          <input
+            id="invite-email"
+            type="text"
+            inputMode="email"
+            autoComplete="off"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && (picked.length || emails.length)) { e.preventDefault(); send() } }}
+            placeholder="friend@example.com"
+            aria-describedby="invite-email-help"
+            className="input-light w-full rounded-xl pl-9 pr-4 py-2.5"
+          />
+        </div>
+        <p id="invite-email-help" className="text-xs text-slate-500 mt-1">
+          The email they use on AIIQ. Separate several with commas. They also get a friend request.
+        </p>
+      </div>
+      {teamMode && (
         <fieldset className="mb-4">
           <legend className="text-sm font-semibold text-slate-900 mb-2">Put them on</legend>
           <div className="flex gap-2">
@@ -650,8 +718,33 @@ function InviteFriendsModal({ open, onClose, roomId, teamMode, defaultTeam, excl
       )}
       <div className="flex gap-3">
         <Button variant="secondary" onClick={onClose}>Close</Button>
-        <Button className="flex-1" onClick={send} disabled={!picked.length}><UserPlus className="h-4 w-4" aria-hidden /> Send invites</Button>
+        <Button className="flex-1" onClick={send} loading={sending} disabled={sending || (!picked.length && !emails.length)}><UserPlus className="h-4 w-4" aria-hidden /> Send invites</Button>
       </div>
     </Modal>
+  )
+}
+
+/**
+ * On the results screen: if someone from this battle started a rematch and
+ * invited me, offer a one-tap join. Checks for new invites every few seconds.
+ */
+function RematchOffer({ roomId }: { roomId: string }) {
+  const router = useRouter()
+  const { data } = useQuery({
+    queryKey: ['rematch-invites', roomId],
+    refetchInterval: 3000,
+    queryFn: async () =>
+      (await (await fetch('/api/invites')).json()).data as {
+        rooms: { id: string; inviterName: string | null; room: { id: string; title: string } }[]
+      },
+  })
+  const offer = data?.rooms.find((i) => i.room.id !== roomId && i.room.title.startsWith('Rematch: '))
+  if (!offer) return null
+  return (
+    <div role="status" className="surface-card rounded-xl p-4 mb-4 flex items-center gap-3 border border-allq-purple/40">
+      <RotateCcw className="h-5 w-5 text-allq-purple flex-shrink-0" aria-hidden />
+      <p className="flex-1 text-sm text-slate-900"><strong>{offer.inviterName || 'Your opponent'}</strong> wants a rematch.</p>
+      <Button size="sm" onClick={() => router.push(`/compete/room/${offer.room.id}`)}>Join rematch</Button>
+    </div>
   )
 }
