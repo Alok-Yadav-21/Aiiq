@@ -40,7 +40,7 @@ function curve(points: Pt[]) {
 
 const LAYOUTS = {
   wide: { w: 1000, h: 270, pts: [[100, 175], [310, 85], [520, 175], [730, 85], [915, 160]] as Pt[] },
-  tall: { w: 360, h: 600, pts: [[95, 55], [265, 170], [95, 285], [265, 400], [180, 520]] as Pt[] },
+  tall: { w: 360, h: 720, pts: [[95, 60], [265, 200], [95, 340], [265, 480], [180, 630]] as Pt[] },
 }
 
 function Board({ layout, modules, progress, cleared, rewardName }: {

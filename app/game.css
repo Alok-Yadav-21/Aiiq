@@ -110,6 +110,13 @@
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
 }
 .game-node[data-state='locked'] .game-node-label { color: rgba(234, 247, 246, 0.5); }
+/* Small phones: slightly smaller nodes so labels never run into the next stop. */
+@media (max-width: 400px) {
+  .game-node { width: 8rem; gap: 0.3rem; }
+  .game-node-disc { width: 3.6rem; height: 3.6rem; font-size: 1.1rem; }
+  .game-node[data-state='chest'] .game-node-disc { width: 4.25rem; height: 4.25rem; }
+  .game-node-label { font-size: 0.6875rem; }
+}
 .game-stars { display: flex; gap: 2px; height: 0.9rem; }
 
 /* Treasure chest at the end of each world */

@@ -110,24 +110,24 @@ export default function SubjectsPage() {
       </PageHero3D>
 
       {/* Tabs */}
-      <div className="flex gap-2 mb-6">
+      <div className="grid grid-cols-3 sm:flex gap-1.5 sm:gap-2 mb-6">
         {(['explore', 'mine', 'shared'] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={cn(
-              'px-5 py-2 rounded-xl text-sm font-semibold transition-all',
+              'px-2 sm:px-5 py-2 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap',
               tab === t
                 ? 'bg-purple-50 text-allq-purple border border-purple-200'
                 : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-transparent'
             )}
           >
             {t === 'explore' ? (
-              <span className="flex items-center gap-1.5"><Globe className="h-3.5 w-3.5" />Explore</span>
+              <span className="flex items-center justify-center gap-1.5"><Globe className="h-3.5 w-3.5" />Explore</span>
             ) : t === 'mine' ? (
-              <span className="flex items-center gap-1.5"><BookOpen className="h-3.5 w-3.5" />My Subjects</span>
+              <span className="flex items-center justify-center gap-1.5"><BookOpen className="h-3.5 w-3.5" /><span className="sm:hidden">Mine</span><span className="hidden sm:inline">My Subjects</span></span>
             ) : (
-              <span className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5" />Shared with me</span>
+              <span className="flex items-center justify-center gap-1.5"><Users className="h-3.5 w-3.5" />Shared<span className="hidden sm:inline">&nbsp;with me</span></span>
             )}
           </button>
         ))}

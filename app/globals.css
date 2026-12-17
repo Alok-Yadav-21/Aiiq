@@ -111,8 +111,16 @@
   margin: 0;
 }
 
+/* Responsive safety net: grid children may shrink below their content
+   (long file names, tables, chips), so a grid never pushes a page wider
+   than a phone screen. Long words and links wrap instead of overflowing. */
+.grid > * {
+  min-width: 0;
+}
+
 html,
 body {
+  overflow-wrap: break-word;
   max-width: 100vw;
   overflow-x: hidden;
   background-color: var(--canvas);

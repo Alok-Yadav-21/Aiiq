@@ -89,7 +89,7 @@ export default function NewSubjectPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Title + Description */}
-          <div className="surface-card rounded-2xl p-6 space-y-4">
+          <div className="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
             <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wider">Basic Info</h2>
             <Input
               label="Subject Title"
@@ -110,9 +110,9 @@ export default function NewSubjectPage() {
           </div>
 
           {/* Category */}
-          <div className="surface-card rounded-2xl p-6">
+          <div className="surface-card rounded-2xl p-5 sm:p-6">
             <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">Category</h2>
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {CATEGORIES.map((cat) => {
                 const selected = watch('category') === cat
                 return (
@@ -135,7 +135,7 @@ export default function NewSubjectPage() {
           </div>
 
           {/* Difficulty */}
-          <div className="surface-card rounded-2xl p-6">
+          <div className="surface-card rounded-2xl p-5 sm:p-6">
             <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">Difficulty Level</h2>
             <div className="grid grid-cols-2 gap-3">
               {DIFFICULTIES.map((d) => {
@@ -153,7 +153,7 @@ export default function NewSubjectPage() {
                         : 'bg-white border-slate-200 hover:border-slate-300'
                     )}
                   >
-                    <div className="flex items-center justify-between mb-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
                       <span className="text-sm font-bold text-slate-900">{meta.label}</span>
                       {selected && <Badge variant={meta.color as any} size="sm">Selected</Badge>}
                     </div>
@@ -165,7 +165,7 @@ export default function NewSubjectPage() {
           </div>
 
           {/* Tags */}
-          <div className="surface-card rounded-2xl p-6">
+          <div className="surface-card rounded-2xl p-5 sm:p-6">
             <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">Tags ({tags.length}/10)</h2>
             <div className="flex gap-2 mb-3">
               <div className="relative flex-1">
@@ -205,7 +205,7 @@ export default function NewSubjectPage() {
           </div>
 
           {/* Visibility */}
-          <div className="surface-card rounded-2xl p-6">
+          <div className="surface-card rounded-2xl p-5 sm:p-6">
             <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">Visibility</h2>
             <div className="grid grid-cols-2 gap-3">
               <button

@@ -394,7 +394,7 @@ export default function QuizPage() {
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-3xl mx-auto px-5 py-7 flex flex-col">
+      <main className="flex-1 w-full max-w-3xl mx-auto px-5 pt-7 pb-24 sm:pb-7 flex flex-col">
         {/* Question index + dots */}
         <div className="flex items-center justify-between gap-4 mb-5">
           <p className="label-eyebrow">
