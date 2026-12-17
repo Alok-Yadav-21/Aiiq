@@ -2,6 +2,7 @@ import { SkipLink } from '@/components/a11y/a11y-effects'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import './a11y.css'
+import './arena.css'
 import { Providers } from './providers'
 
 export const metadata: Metadata = {

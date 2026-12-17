@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Swords, Mail } from 'lucide-react'
+import { Swords, Mail, Loader2 } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { arenaBtn, WhatsAppIcon } from '@/components/compete/ui'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/hooks/useToast'
 import { BUILTIN_SUBJECTS } from '@/lib/builtin-subjects'
@@ -83,18 +85,48 @@ export function ChallengeForm() {
     }
   }
 
+  const subjectSelect = (id: string) => (
+    <select
+      id={id}
+      value={subjectId}
+      onChange={(e) => setSubjectId(e.target.value)}
+      className="input-light w-full rounded-xl px-4 py-3 text-sm min-h-[48px]"
+    >
+      <optgroup label="Ready-made">
+        {BUILTIN_SUBJECTS.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+      </optgroup>
+      {!!subjects?.length && (
+        <optgroup label="Your subjects">
+          {subjects.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+        </optgroup>
+      )}
+    </select>
+  )
+
   return (
-    <form onSubmit={send} className="surface-card rounded-2xl p-5 mb-8" aria-labelledby="duel-heading">
-      <h2 id="duel-heading" className="text-lg font-black text-slate-900 flex items-center gap-2 mb-1">
-        <Swords className="h-5 w-5 text-allq-purple" aria-hidden /> Challenge someone 1-on-1
-      </h2>
-      <p className="text-sm text-slate-500 mb-4">
-        They get a notification. When they accept, you both land in a private duel room: same questions, same clock, highest score wins.
-      </p>
-      <div className="grid sm:grid-cols-[1fr_auto] gap-3 items-end">
-        <div>
-          <label htmlFor="duel-email" className="block text-sm font-semibold text-slate-900 mb-1.5">Their email (if they use AIIQ)</label>
-          <div className="relative">
+    <section aria-labelledby="duel-heading" className="mb-8">
+      <h2 id="duel-heading" className="sr-only">Start a 1-on-1 duel</h2>
+      <div className="surface-card rounded-3xl p-4 sm:p-5 mb-4">
+        <label htmlFor="duel-subject-pick" className="block text-sm font-bold text-ink mb-1.5">1. Pick the subject</label>
+        {subjectSelect('duel-subject-pick')}
+      </div>
+      <div className="grid md:grid-cols-2 gap-4">
+        <div className="arena rounded-3xl p-5 sm:p-6 flex flex-col">
+          <p className="arena-chip mb-3 self-start">Anyone, even without an account</p>
+          <h3 className="text-xl font-black">2. Invite on WhatsApp</h3>
+          <p className="arena-muted text-sm mt-1 mb-5">
+            We make a private duel room and open WhatsApp with the link. They tap it, sign up if they&apos;re new, and land in your room.
+          </p>
+          <button type="button" onClick={inviteByLink} disabled={linking} className={cn(arenaBtn('wa', 'lg'), 'mt-auto w-full')}>
+            {linking ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <WhatsAppIcon className="h-5 w-5" />} Invite on WhatsApp
+          </button>
+        </div>
+        <form onSubmit={send} className="surface-card rounded-3xl p-5 sm:p-6 flex flex-col">
+          <p className="label-eyebrow mb-3">Already on AIIQ</p>
+          <h3 className="text-xl font-black text-ink">2. Or challenge by email</h3>
+          <p className="text-sm text-ink-muted mt-1 mb-4">They get a notification and press Accept. You&apos;ll see Play now here.</p>
+          <label htmlFor="duel-email" className="block text-sm font-bold text-ink mb-1.5">Their email</label>
+          <div className="relative mb-4">
             <Mail className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
             <input
               id="duel-email"
@@ -103,51 +135,19 @@ export function ChallengeForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="friend@example.com"
-              className="input-light w-full rounded-xl pl-9 pr-4 py-2.5"
+              className="input-light w-full rounded-xl pl-9 pr-4 py-3 min-h-[48px]"
             />
           </div>
-        </div>
-        <div>
-          <label htmlFor="duel-subject-pick" className="block text-sm font-semibold text-slate-900 mb-1.5">Subject</label>
-          <select
-            id="duel-subject-pick"
-            value={subjectId}
-            onChange={(e) => setSubjectId(e.target.value)}
-            className="input-light w-full rounded-xl px-4 py-2.5 text-sm"
-          >
-            <optgroup label="Ready-made">
-              {BUILTIN_SUBJECTS.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
-            </optgroup>
-            {!!subjects?.length && (
-              <optgroup label="Your subjects">
-                {subjects.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
-              </optgroup>
-            )}
-          </select>
-        </div>
+          <Button type="submit" size="lg" className="mt-auto w-full" loading={sending} disabled={sending || !email}>
+            <Swords className="h-4 w-4" aria-hidden /> Send challenge
+          </Button>
+          <p className="text-xs text-ink-muted mt-3 text-center">
+            Or pick someone from your <Link href="/friends" className="underline">Friends</Link>.
+          </p>
+        </form>
       </div>
-      <div className="flex flex-wrap items-center gap-3 mt-4">
-        <Button type="submit" loading={sending} disabled={sending || !email}>
-          <Swords className="h-4 w-4" aria-hidden /> Send challenge
-        </Button>
-        <Button type="button" variant="secondary" onClick={inviteByLink} loading={linking} disabled={linking}>
-          <WhatsAppIcon /> Invite on WhatsApp
-        </Button>
-        <span className="text-xs text-slate-500 basis-full">
-          WhatsApp works even if they don&apos;t have an account yet: the link signs them up and drops them into your duel.
-        </span>
-        <span className="text-xs text-slate-500">
-          Or pick someone from your <Link href="/friends" className="underline">Friends</Link>.
-        </span>
-      </div>
-    </form>
+    </section>
   )
 }
 
-export function WhatsAppIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden fill="#25D366">
-      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.2-.3-.2-.5-.3Z" />
-    </svg>
-  )
-}
+export { WhatsAppIcon }
