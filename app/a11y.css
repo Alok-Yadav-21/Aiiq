@@ -242,8 +242,20 @@ html[data-a11y-large] .app-mobile-nav {
 html[data-a11y-large] .app-main {
   padding-bottom: 5rem !important;
 }
-html[data-a11y-large] .a11y-fab {
-  bottom: 5rem !important;
+html[data-a11y-large] .app-a11y-btn {
+  display: flex !important;
+}
+html[data-a11y-large]:has(.app-mobile-nav) .a11y-fab {
+  display: none !important;
+}
+
+/* Pages with the phone bottom bar (the signed-in app below 1024px) open the
+   panel from the top-bar button, so the floating button never covers text,
+   tabs or modal buttons there. */
+@media (max-width: 1023.98px) {
+  html:has(.app-mobile-nav) .a11y-fab {
+    display: none !important;
+  }
 }
 
 /* ─── Reading guide (a dimmed mask with a clear band that follows the pointer) */
@@ -490,4 +502,16 @@ html.a11y-big-cursor button:not([role='switch']):not(.a11y-skip),
 html.a11y-big-cursor [role='button'] {
   min-height: 44px;
   min-width: 44px;
+}
+
+/* Tablets in the signed-in app: the button is in the top bar (right), so the
+   panel drops down under it instead of rising from the bottom-left. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  html:has(.app-mobile-nav) .a11y-fab-panel {
+    top: 4.5rem;
+    bottom: auto;
+    left: auto;
+    right: 1rem;
+    max-height: calc((100dvh - 9.5rem) / var(--a11y-ui-zoom, 1));
+  }
 }

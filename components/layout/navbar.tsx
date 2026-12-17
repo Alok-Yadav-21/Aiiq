@@ -6,7 +6,8 @@ import { motion } from 'framer-motion'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/button'
 import { cn, getInitials } from '@/lib/utils'
-import { ChevronDown, LogOut, Settings, LayoutDashboard, Sparkles } from 'lucide-react'
+import { ChevronDown, LogOut, Settings, LayoutDashboard, Sparkles, Accessibility } from 'lucide-react'
+import { useA11y } from '@/lib/a11y-store'
 import { NotificationsDropdown } from '@/components/notifications-dropdown'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import Image from 'next/image'
@@ -21,6 +22,8 @@ const navLinks = [
 export function Navbar() {
   const pathname = usePathname()
   const { user, isAuthenticated, logout } = useAuth()
+  const a11yOpen = useA11y((s) => s.panelOpen)
+  const setA11yOpen = useA11y((s) => s.setPanelOpen)
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 border-b border-line-warm bg-white/85 backdrop-blur-xl">
@@ -35,7 +38,7 @@ export function Navbar() {
           </Link>
 
           {/* Desktop nav */}
-          <div className="app-desktop-links hidden md:flex items-center gap-1">
+          <div className="app-desktop-links hidden lg:flex items-center gap-1">
             {navLinks.map((link) => {
               const active = pathname?.startsWith(link.href)
               return (
@@ -60,7 +63,19 @@ export function Navbar() {
           </div>
 
           {/* Right side */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* On phones and tablets the accessibility button lives here, so the
+                floating one doesn't sit on top of page content. */}
+            <button
+              type="button"
+              onClick={() => setA11yOpen(!a11yOpen)}
+              aria-label={a11yOpen ? 'Close accessibility options' : 'Accessibility options'}
+              aria-expanded={a11yOpen}
+              title="Accessibility (Alt + A)"
+              className="app-a11y-btn lg:hidden flex h-10 w-10 items-center justify-center rounded-full bg-ink text-white hover:opacity-85 transition-opacity"
+            >
+              <Accessibility className="h-5 w-5" aria-hidden />
+            </button>
             {isAuthenticated && user ? (
               <>
                 {user.subscription?.plan === 'FREE' && (

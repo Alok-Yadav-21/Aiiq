@@ -6,7 +6,9 @@ import { Accessibility, X, RotateCcw } from 'lucide-react'
 import { useA11y } from '@/lib/a11y-store'
 import { A11ySettingsSections, ProfileGrid, ReadAloudButtons, SectionLabel, LightDarkChoice, ShortcutList } from './a11y-controls'
 
-/* Floating accessibility button (bottom-left on every page) and its panel. */
+/* Floating accessibility button (bottom-left) and its panel. In the signed-in
+   app on phones and tablets the button sits in the top bar instead (see
+   .app-a11y-btn in navbar.tsx and the rules in a11y.css). */
 export function A11yPanel() {
   const open = useA11y((s) => s.panelOpen)
   const setOpen = useA11y((s) => s.setPanelOpen)
@@ -133,7 +135,7 @@ export function A11yPanel() {
         aria-expanded={open}
         title="Accessibility (Alt + A)"
         onClick={() => setOpen(!open)}
-        className={`a11y-ui a11y-fab fixed z-[90] left-3 bottom-24 sm:left-4 lg:bottom-4 h-12 w-12 items-center justify-center rounded-full bg-ink text-white shadow-pop ring-4 ring-white/70 transition-transform hover:scale-105 ${open ? 'hidden sm:flex' : 'flex'}`}
+        className={`a11y-ui a11y-fab fixed z-[90] left-3 bottom-4 sm:left-4 h-12 w-12 items-center justify-center rounded-full bg-ink text-white shadow-pop ring-4 ring-white/70 transition-transform hover:scale-105 ${open ? 'hidden sm:flex' : 'flex'}`}
       >
         {open ? <X className="h-5 w-5" /> : <Accessibility className="h-6 w-6" />}
       </button>

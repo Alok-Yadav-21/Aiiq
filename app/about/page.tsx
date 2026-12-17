@@ -92,7 +92,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
             {STATS.map((s) => (
               <div key={s.label} className="text-center">
-                <div className="text-3xl sm:text-4xl font-black" style={goldText}>{s.value}</div>
+                <div className="text-2xl sm:text-4xl font-black whitespace-nowrap" style={goldText}>{s.value}</div>
                 <div className="text-[0.75rem] text-ink-muted mt-1">{s.label}</div>
               </div>
             ))}

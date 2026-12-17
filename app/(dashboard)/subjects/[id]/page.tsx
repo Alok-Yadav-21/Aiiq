@@ -214,13 +214,13 @@ export default function SubjectDetailPage() {
         )}
 
         {/* Tabs */}
-        <div className="flex gap-1 mt-8 border-b border-line-warm overflow-x-auto">
+        <div className="flex gap-0.5 sm:gap-1 mt-8 border-b border-line-warm">
           {visibleTabs.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
               className={cn(
-                'flex items-center gap-2 px-4 py-3 text-[0.8125rem] font-medium border-b-2 -mb-px transition-colors whitespace-nowrap',
+                'flex flex-1 sm:flex-none flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 sm:px-4 py-2.5 sm:py-3 min-h-[44px] text-[0.6875rem] sm:text-[0.8125rem] font-medium border-b-2 -mb-px transition-colors whitespace-nowrap',
                 tab === t.id
                   ? 'border-gold-deep text-ink'
                   : 'border-transparent text-ink-muted hover:text-ink',
