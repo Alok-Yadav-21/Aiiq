@@ -61,7 +61,8 @@ export const generateQuizSchema = z.object({
 // ─── Quiz Rooms ───────────────────────────────────────────────────────────────
 
 export const createRoomSchema = z.object({
-  subjectId: z.string().cuid(),
+  // A subject id (cuid) or one of the built-in topics in lib/builtin-subjects.ts.
+  subjectId: z.string().min(1, 'Choose a subject').max(64),
   title: z.string().min(3).max(100),
   maxPlayers: z.number().int().min(2).max(50).default(10),
   questionCount: z.number().int().min(5).max(50).default(10),
