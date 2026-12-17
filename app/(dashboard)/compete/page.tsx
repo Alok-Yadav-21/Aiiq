@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { PendingInvites } from '@/components/social/pending-invites'
 import { BUILTIN_SUBJECTS } from '@/lib/builtin-subjects'
+import { ArenaHero, arenaBtn } from '@/components/compete/ui'
 import { formatDuration, cn } from '@/lib/utils'
 import { createRoomSchema, type CreateRoomInput } from '@/lib/validations'
 import { useForm } from 'react-hook-form'
@@ -125,208 +126,185 @@ export default function CompetePage() {
     }
   }
 
+  const openCreate = (preset: Partial<CreateRoomInput> = {}) => {
+    reset({ maxPlayers: 10, questionCount: 10, timeLimitSeconds: 300, isPrivate: false, teamMode: false, ...preset } as CreateRoomInput)
+    setShowCreate(true)
+  }
+
+  const openCount = rooms?.filter((r: any) => r.status === 'WAITING').length ?? 0
+
+  const modes = [
+    { icon: Globe, title: 'Open room', text: 'Anyone can join from the lobby.', onClick: () => openCreate() },
+    { icon: Lock, title: 'Private with friends', text: 'Invite on WhatsApp or by code.', onClick: () => openCreate({ isPrivate: true }) },
+    { icon: Shield, title: 'Team battle', text: 'Team A vs Team B, scores add up.', onClick: () => openCreate({ teamMode: true, isPrivate: true }) },
+    { icon: Swords, title: '1-on-1 duel', text: 'Challenge one person head to head.', href: '/challenges' },
+  ]
+
   return (
-    <div className="px-5 py-7 lg:px-9 lg:py-9 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
-        <div>
-          <h1 className="text-3xl font-black text-slate-900 flex items-center gap-3">
-            <Swords className="h-8 w-8 text-allq-purple" />
-            Compete
-          </h1>
-          <p className="text-sm text-ink-secondary mt-1">Live quiz rooms against other learners. Same questions, same clock.</p>
-        </div>
-        <Button onClick={() => setShowCreate(true)} disabled={!canAccess}>
-          <Plus className="h-4 w-4" />
-          Host a Room
-        </Button>
-      </div>
+    <div className="px-4 py-5 sm:px-6 lg:px-9 lg:py-8 max-w-7xl mx-auto">
+      <ArenaHero
+        eyebrow={<><span className="h-2 w-2 rounded-full bg-[#4ccf8a] arena-live-dot" aria-hidden /> Live arena</>}
+        title={<>Quiz battles, <span className="arena-gold-text">live.</span></>}
+        subtitle="Same questions, same clock, live scores. Host a room, invite friends on WhatsApp, or go 1-on-1."
+      >
+        <button type="button" onClick={() => openCreate()} disabled={!canAccess} className={arenaBtn('gold', 'lg')}>
+          <Plus className="h-5 w-5" aria-hidden /> Host a room
+        </button>
+        <Link href="/challenges" className={arenaBtn('ghost', 'lg')}>
+          <Swords className="h-5 w-5" aria-hidden /> 1-on-1 duel
+        </Link>
+        <form onSubmit={joinByCode} className="arena-glass rounded-2xl p-1.5 flex items-center gap-1.5 w-full sm:w-auto">
+          <label htmlFor="join-code" className="sr-only">Room code from a friend</label>
+          <input
+            id="join-code"
+            value={joinCode}
+            onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+            placeholder="ROOM CODE"
+            maxLength={8}
+            autoComplete="off"
+            className="arena-focus bg-transparent text-white placeholder:text-white/40 font-mono tracking-[0.3em] text-sm px-3 py-2 w-full sm:w-36 rounded-xl outline-none"
+          />
+          <button type="submit" disabled={!joinCode || joiningCode || !canAccess} className={cn(arenaBtn('ghost'), 'min-h-[40px] py-2')}>
+            Join
+          </button>
+        </form>
+      </ArenaHero>
 
       <PendingInvites kind="room" />
 
-      {/* Join a private room by code, or go to friends */}
-      <div className="surface-card rounded-2xl p-4 mb-6 flex flex-wrap items-end gap-3">
-        <form onSubmit={joinByCode} className="flex flex-wrap items-end gap-3 flex-1 min-w-[260px]">
-          <div className="flex-1 min-w-[160px]">
-            <label htmlFor="join-code" className="block text-sm font-semibold text-slate-900 mb-1.5">Got a room code from a friend?</label>
-            <input
-              id="join-code"
-              value={joinCode}
-              onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-              placeholder="e.g. K7QM2X"
-              maxLength={8}
-              className="input-light w-full rounded-xl px-4 py-2.5 text-sm font-mono tracking-widest"
-            />
-          </div>
-          <Button type="submit" variant="secondary" disabled={!joinCode || joiningCode || !canAccess}>Join with code</Button>
-        </form>
-        <Link href="/challenges">
-          <Button variant="secondary"><Swords className="h-4 w-4" aria-hidden /> 1-on-1 challenge</Button>
-        </Link>
-        <Link href="/friends">
-          <Button variant="ghost"><UserPlus className="h-4 w-4" aria-hidden /> Friends</Button>
-        </Link>
-      </div>
-
-      {/* Plan gate banner */}
       {!canAccess && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="surface-card rounded-2xl p-5 border border-allq-amber/20 bg-amber-50 mb-6 flex items-center justify-between flex-wrap gap-4"
-        >
+        <div className="surface-card rounded-2xl p-5 border border-allq-amber/20 bg-amber-50 mb-6 flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-allq-amber/15 flex items-center justify-center">
-              <Crown className="h-5 w-5 text-allq-amber" />
-            </div>
-            <div>
-              <p className="font-bold text-ink">Upgrade to join live battles</p>
-              <p className="text-sm text-ink-muted">A Starter plan or above is needed to join and host quiz rooms.</p>
-            </div>
+            <Crown className="h-5 w-5 text-allq-amber" aria-hidden />
+            <p className="font-bold text-ink">A Starter plan or above is needed to join and host quiz rooms.</p>
           </div>
-          <Link href="/pricing">
-            <Button variant="secondary" className="border-allq-amber/30 text-allq-amber hover:border-allq-amber/60">
-              <Zap className="h-4 w-4" /> Upgrade Now
-            </Button>
-          </Link>
-        </motion.div>
+          <Link href="/pricing"><Button variant="secondary"><Zap className="h-4 w-4" /> Upgrade</Button></Link>
+        </div>
       )}
 
-      {/* Live counts — derived from the rooms actually returned */}
-      <div className="grid grid-cols-2 gap-4 mb-6">
-        {[
-          { icon: Globe, label: 'Open rooms', value: rooms?.filter((r: any) => r.status === 'WAITING').length ?? 0 },
-          { icon: Swords, label: 'In progress', value: rooms?.filter((r: any) => r.status === 'ACTIVE').length ?? 0 },
-        ].map((s) => (
-          <div key={s.label} className="surface-card p-4 text-center">
-            <s.icon className="h-4 w-4 text-gold-700 mx-auto mb-2" />
-            <div className="text-xl font-black text-ink">{s.value}</div>
-            <div className="label-eyebrow mt-1">{s.label}</div>
-          </div>
-        ))}
+      {/* Ways to play */}
+      <h2 className="sr-only">Ways to play</h2>
+      <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
+        {modes.map((m) => {
+          const inner = (
+            <>
+              <span className="h-11 w-11 rounded-2xl bg-gold-gradient flex items-center justify-center text-[#1a120b] mb-3 shadow-md group-hover:scale-105 transition-transform">
+                <m.icon className="h-5 w-5" aria-hidden />
+              </span>
+              <span className="block font-black text-ink text-sm sm:text-base">{m.title}</span>
+              <span className="block text-xs sm:text-sm text-ink-muted mt-1 leading-snug">{m.text}</span>
+            </>
+          )
+          const cls = 'group surface-card-hover rounded-2xl p-4 sm:p-5 h-full text-left w-full block'
+          return (
+            <li key={m.title}>
+              {m.href ? <Link href={m.href} className={cls}>{inner}</Link> : (
+                <button type="button" onClick={m.onClick} disabled={!canAccess} className={cls}>{inner}</button>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+
+      {/* Lobby */}
+      <div className="flex items-end justify-between flex-wrap gap-3 mb-4">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-black text-ink">Live lobby</h2>
+          <p className="text-sm text-ink-muted">{openCount} open {openCount === 1 ? 'room' : 'rooms'} you can jump into</p>
+        </div>
+        <div role="tablist" aria-label="Room status" className="inline-flex p-1 rounded-2xl bg-white border border-line-warm">
+          {(['WAITING', 'ACTIVE'] as const).map((st) => (
+            <button
+              key={st}
+              role="tab"
+              aria-selected={statusFilter === st}
+              onClick={() => setStatusFilter(st)}
+              className={cn(
+                'px-4 py-2 rounded-xl text-sm font-bold transition-all min-h-[40px]',
+                statusFilter === st ? 'bg-ink text-white shadow' : 'text-ink-muted hover:text-ink'
+              )}
+            >
+              {st === 'WAITING' ? 'Open' : 'In progress'}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Filter tabs */}
-      <div className="flex gap-2 mb-5">
-        {(['WAITING', 'ACTIVE'] as const).map((s) => (
-          <button
-            key={s}
-            onClick={() => setStatusFilter(s)}
-            className={cn(
-              'px-5 py-2 rounded-xl text-sm font-semibold transition-all border',
-              statusFilter === s
-                ? 'bg-allq-purple/10 text-allq-purple border-allq-purple/30'
-                : 'text-slate-500 bg-white hover:text-slate-900 border-slate-200 hover:border-slate-300'
-            )}
-          >
-            {s === 'WAITING' ? '🟢 Open Rooms' : '🔴 Live Rooms'}
-          </button>
-        ))}
-      </div>
-
-      {/* Rooms Grid */}
       {isLoading ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {[...Array(6)].map((_, i) => <RoomCardSkeleton key={i} />)}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[...Array(3)].map((_, i) => <RoomCardSkeleton key={i} />)}
         </div>
       ) : rooms?.length === 0 ? (
-        <div className="text-center py-16">
-          <Swords className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-slate-900 font-bold mb-2">No {statusFilter.toLowerCase()} rooms</h3>
-          <p className="text-slate-500 mb-6">Be the first to host a quiz battle!</p>
-          <Button onClick={() => setShowCreate(true)} disabled={!canAccess}>
-            <Plus className="h-4 w-4" /> Host Room
+        <div className="surface-card rounded-3xl text-center py-12 px-6">
+          <Swords className="h-10 w-10 text-gold-600 mx-auto mb-3" aria-hidden />
+          <h3 className="text-ink font-black text-lg mb-1">{statusFilter === 'WAITING' ? 'No open rooms right now' : 'No battles in progress'}</h3>
+          <p className="text-ink-muted mb-5">Start one and send the link to your friends on WhatsApp.</p>
+          <Button onClick={() => openCreate({ isPrivate: true })} disabled={!canAccess}>
+            <Plus className="h-4 w-4" /> Host a room
           </Button>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {rooms.map((room: any, i: number) => (
-            <motion.div
-              key={room.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-            >
-              <div className="surface-card-hover rounded-2xl overflow-hidden flex flex-col">
-                {/* Status bar */}
-                <div className={cn('h-1', {
-                  'bg-allq-green': room.status === 'WAITING',
-                  'bg-allq-amber': room.status === 'STARTING',
-                  'bg-allq-red': room.status === 'ACTIVE',
-                })} />
-
-                <div className="p-5 flex-1 flex flex-col">
-                  <div className="flex items-start justify-between gap-2 mb-3">
-                    <Badge
-                      variant={statusConfig[room.status as RoomStatus]?.badge as any || 'default'}
-                      size="sm"
+        <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {rooms.map((room: any, i: number) => {
+            const players = room._count?.players ?? 0
+            const live = room.status === 'ACTIVE'
+            return (
+              <motion.li key={room.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
+                <article className="surface-card-hover rounded-3xl overflow-hidden flex flex-col h-full">
+                  <div className="arena px-5 pt-4 pb-5 rounded-none border-0">
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="arena-chip">
+                        <span className={cn('h-2 w-2 rounded-full arena-live-dot', live ? 'bg-[#ef7a7a]' : 'bg-[#4ccf8a]')} aria-hidden />
+                        {live ? 'Live' : 'Open'}
+                      </span>
+                      {room.teamMode && <span className="arena-chip"><Shield className="h-3 w-3" aria-hidden /> Teams</span>}
+                    </div>
+                    <h3 className="font-black text-lg leading-tight line-clamp-2">{room.title}</h3>
+                    <p className="arena-muted text-sm mt-0.5">{room.subject?.title}</p>
+                  </div>
+                  <div className="p-5 flex-1 flex flex-col gap-4">
+                    <div className="flex items-center gap-4 text-sm text-ink-secondary">
+                      <span className="inline-flex items-center gap-1.5"><Trophy className="h-4 w-4 text-gold-600" aria-hidden /> {room.questionCount} Qs</span>
+                      <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4 text-gold-600" aria-hidden /> {formatDuration(room.timeLimitSeconds)}</span>
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between text-xs text-ink-muted mb-1.5">
+                        <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" aria-hidden /> Players</span>
+                        <span className="font-bold text-ink">{players}/{room.maxPlayers}</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-gold-100 overflow-hidden" aria-hidden>
+                        <div className="h-full rounded-full bg-gold-gradient" style={{ width: `${Math.min(100, (players / room.maxPlayers) * 100)}%` }} />
+                      </div>
+                    </div>
+                    <Button
+                      className="w-full mt-auto"
+                      variant={live ? 'secondary' : 'primary'}
+                      disabled={!canAccess || live || joinRoom.isPending}
+                      loading={joinRoom.isPending && joinRoom.variables === room.id}
+                      onClick={() => joinRoom.mutate(room.id)}
                     >
-                      {statusConfig[room.status as RoomStatus]?.label || room.status}
-                    </Badge>
-                    <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                      <Users className="h-3.5 w-3.5" />
-                      <span>{room._count?.players || 0}/{room.maxPlayers}</span>
-                    </div>
+                      {!canAccess ? <><Lock className="h-3.5 w-3.5" /> Upgrade to join</> : live ? 'In progress' : <><Play className="h-4 w-4" /> Join battle</>}
+                    </Button>
                   </div>
-
-                  <h3 className="font-bold text-slate-900 mb-1">
-                    {room.title}
-                    {room.teamMode && <Badge variant="cyan" size="sm" className="ml-2 align-middle"><Shield className="h-3 w-3" aria-hidden /> Teams</Badge>}
-                  </h3>
-                  <p className="text-xs text-slate-500 mb-3">
-                    {room.subject?.title} · {room.subject?.difficulty}
-                  </p>
-
-                  <div className="grid grid-cols-3 gap-2 mb-4 text-center">
-                    <div className="surface-sunken p-2">
-                      <div className="text-xs font-bold text-ink">{room.questionCount}</div>
-                      <div className="text-[0.625rem] text-ink-faint">Questions</div>
-                    </div>
-                    <div className="surface-sunken p-2">
-                      <div className="text-xs font-bold text-ink">{formatDuration(room.timeLimitSeconds)}</div>
-                      <div className="text-[0.625rem] text-ink-faint">Duration</div>
-                    </div>
-                    <div className="surface-sunken p-2">
-                      <div className="text-xs font-bold text-ink">{room._count?.players ?? 0}/{room.maxPlayers}</div>
-                      <div className="text-[0.625rem] text-ink-faint">Players</div>
-                    </div>
-                  </div>
-
-
-                  <Button
-                    className="w-full"
-                    variant={room.status === 'ACTIVE' ? 'secondary' : 'primary'}
-                    size="sm"
-                    disabled={!canAccess || room.status === 'ACTIVE' || joinRoom.isPending}
-                    loading={joinRoom.isPending && joinRoom.variables === room.id}
-                    onClick={() => joinRoom.mutate(room.id)}
-                  >
-                    {!canAccess ? (
-                      <><Lock className="h-3.5 w-3.5" /> Upgrade to Join</>
-                    ) : room.status === 'ACTIVE' ? (
-                      'In Progress'
-                    ) : (
-                      <><Play className="h-3.5 w-3.5" /> Join Battle</>
-                    )}
-                  </Button>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+                </article>
+              </motion.li>
+            )
+          })}
+        </ul>
       )}
 
       {/* Create Room Modal */}
       <Modal
         open={showCreate}
         onOpenChange={setShowCreate}
-        title="Host a Quiz Room"
-        description="Set up a live room. Other learners can join until it starts."
+        title="Host a quiz room"
+        description="Pick a subject, then invite friends on WhatsApp from the room."
       >
         <form onSubmit={handleSubmit(onCreateRoom)} className="space-y-4">
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-slate-700">Room Title</label>
+            <label htmlFor="room-title" className="text-sm font-medium text-slate-700">Room title</label>
             <input
+              id="room-title"
               {...register('title')}
               placeholder="e.g., JavaScript Masters Battle"
               className="input-light w-full rounded-xl px-4 py-3 text-sm"
@@ -361,19 +339,19 @@ export default function CompetePage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-slate-700">Max Players</label>
-              <input type="number" {...register('maxPlayers', { valueAsNumber: true })} min="2" max="50" className="input-light w-full rounded-xl px-4 py-3 text-sm" />
+              <label htmlFor="room-max" className="text-sm font-medium text-slate-700">Max players</label>
+              <input id="room-max" type="number" {...register('maxPlayers', { valueAsNumber: true })} min="2" max="50" className="input-light w-full rounded-xl px-4 py-3 text-sm" />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-slate-700">Questions</label>
-              <input type="number" {...register('questionCount', { valueAsNumber: true })} min="5" max="50" className="input-light w-full rounded-xl px-4 py-3 text-sm" />
+              <label htmlFor="room-qs" className="text-sm font-medium text-slate-700">Questions</label>
+              <input id="room-qs" type="number" {...register('questionCount', { valueAsNumber: true })} min="5" max="50" className="input-light w-full rounded-xl px-4 py-3 text-sm" />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-slate-700">Time limit (seconds)</label>
-              <input type="number" {...register('timeLimitSeconds', { valueAsNumber: true })} min="60" max="3600" className="input-light w-full rounded-xl px-4 py-3 text-sm" />
+              <label htmlFor="room-time" className="text-sm font-medium text-slate-700">Time limit (seconds)</label>
+              <input id="room-time" type="number" {...register('timeLimitSeconds', { valueAsNumber: true })} min="60" max="3600" className="input-light w-full rounded-xl px-4 py-3 text-sm" />
             </div>
           </div>
 

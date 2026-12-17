@@ -14,6 +14,8 @@ import {
   XCircle, UserPlus, Copy, Lock, Shield, Play, RotateCcw, Share2, Mail,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { whatsappUrl, inviteMessage } from '@/lib/share'
+import { ArenaScene, Confetti, InviteShareBar, PlayerAvatar, TimerRing, WhatsAppIcon, arenaBtn } from '@/components/compete/ui'
 
 type Phase = 'lobby' | 'countdown' | 'question' | 'reveal' | 'results' | 'cancelled'
 
@@ -239,54 +241,74 @@ export default function QuizRoomPage() {
     const teamWinner = s.teamScores
       ? s.teamScores.A === s.teamScores.B ? 'draw' : s.teamScores.A > s.teamScores.B ? 'A' : 'B'
       : null
+    const iWon = teamWinner ? teamWinner !== 'draw' && me?.team === teamWinner : myRank === 1
+    const headline = teamWinner
+      ? teamWinner === 'draw' ? "It's a draw!" : me?.team === teamWinner ? 'Your team won!' : `${TEAM_STYLE[teamWinner].label} wins`
+      : myRank === 1 ? 'You won!' : myRank ? `You finished #${myRank}` : 'Battle finished'
+    const podium = [sorted[1], sorted[0], sorted[2]].filter(Boolean) as Player[]
+    const resultMsg = `I just scored ${me?.score ?? 0} pts (${me?.correctAnswers ?? 0}/${s.totalQuestions} correct) in a ${s.room.subject.title} quiz battle on AIIQ. Think you can beat me? ⚔️ ${typeof window !== 'undefined' ? window.location.origin + '/challenges' : ''}`
     return (
-      <div className="p-6 max-w-2xl mx-auto">
+      <div className="px-4 py-5 sm:px-6 max-w-3xl mx-auto">
         {live}
-        <div className="text-center mb-8">
-          <div className="text-6xl mb-4" aria-hidden>{myRank === 1 ? '🏆' : myRank === 2 ? '🥈' : myRank === 3 ? '🥉' : '🎯'}</div>
-          <h1 className="text-3xl font-black text-slate-900 mb-1">
-            {teamWinner
-              ? teamWinner === 'draw' ? "It's a draw!" : me?.team === teamWinner ? 'Your team won!' : `${TEAM_STYLE[teamWinner].label} wins`
-              : myRank === 1 ? 'You won!' : myRank ? `You finished #${myRank}` : 'Battle finished'}
+        {iWon && <Confetti />}
+        <section className="arena rounded-3xl p-5 sm:p-8 mb-5 text-center">
+          <p className="arena-chip mb-3"><Trophy className="h-3.5 w-3.5" aria-hidden /> {s.room.subject.title}</p>
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight">
+            <span className={iWon ? 'arena-gold-text' : ''}>{headline}</span>
           </h1>
-          {s.teamScores && (
-            <p className="text-slate-600">Team A {s.teamScores.A} pts · Team B {s.teamScores.B} pts</p>
-          )}
-        </div>
+          {s.teamScores && <p className="arena-muted mt-2 text-lg">Team A {s.teamScores.A} · Team B {s.teamScores.B}</p>}
 
-        <ol className="space-y-3 mb-8">
+          {/* Podium */}
+          <ol className="mt-8 grid grid-cols-3 items-end gap-2 sm:gap-4 max-w-lg mx-auto" aria-label="Top players">
+            {podium.map((p) => {
+              const place = sorted.indexOf(p) + 1
+              const h = place === 1 ? 'h-32 sm:h-40' : place === 2 ? 'h-24 sm:h-28' : 'h-16 sm:h-20'
+              return (
+                <li key={p.userId} className="flex flex-col items-center min-w-0">
+                  <span className="text-2xl sm:text-3xl mb-1" aria-hidden>{['🥇', '🥈', '🥉'][place - 1]}</span>
+                  <PlayerAvatar name={p.name} size={place === 1 ? 'lg' : 'md'} ring={p.userId === user?.id} />
+                  <p className="mt-2 font-bold text-sm truncate max-w-full">{p.name?.split(' ')[0] || 'Player'}{p.userId === user?.id && ' (You)'}</p>
+                  <p className="arena-gold-text font-black text-lg tabular-nums">{p.score}</p>
+                  <div className={cn('podium-step w-full mt-2 flex items-start justify-center pt-2 font-black text-2xl arena-muted', h)} data-place={place}>
+                    <span className="sr-only">Place </span>{place}
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+
+        {me && <RematchOffer roomId={roomId} />}
+
+        <ol className="space-y-2 mb-5" aria-label="Full results">
           {sorted.map((p, i) => (
-            <li
-              key={p.userId}
-              className={cn(
-                'surface-card rounded-xl p-4 flex items-center gap-4',
-                p.userId === user?.id && 'border border-allq-purple/30 bg-allq-purple/5'
-              )}
-            >
-              <span className="text-2xl font-black w-8 text-center" aria-label={`Rank ${i + 1}`}>{i < 3 ? ['🥇', '🥈', '🥉'][i] : `#${i + 1}`}</span>
-              <div className="flex-1">
-                <p className="font-bold text-slate-900">
+            <li key={p.userId} className={cn('surface-card rounded-2xl p-3 sm:p-4 flex items-center gap-3', p.userId === user?.id && 'ring-2 ring-gold-400')}>
+              <span className="w-7 text-center font-black text-ink-muted tabular-nums">{i + 1}</span>
+              <PlayerAvatar name={p.name} size="sm" />
+              <div className="flex-1 min-w-0">
+                <p className="font-bold text-ink truncate">
                   {p.name || 'Anonymous'}{p.userId === user?.id && ' (You)'}
-                  {p.team && <span className={cn('ml-2 text-xs', TEAM_STYLE[p.team].text)}>{TEAM_STYLE[p.team].label}</span>}
+                  {p.team && <span className="ml-2 text-xs text-gold-700">{TEAM_STYLE[p.team].label}</span>}
                 </p>
-                <p className="text-xs text-slate-500">{p.correctAnswers}/{s.totalQuestions} correct</p>
+                <p className="text-xs text-ink-muted">{p.correctAnswers}/{s.totalQuestions} correct</p>
               </div>
-              <p className="font-bold text-slate-900">{p.score} pts</p>
+              <p className="font-black text-ink tabular-nums">{p.score} <span className="text-xs font-semibold text-ink-muted">pts</span></p>
             </li>
           ))}
         </ol>
 
-        {me && <RematchOffer roomId={roomId} />}
-
-        <div className="flex flex-wrap gap-3">
-          <Button variant="secondary" className="flex-1" onClick={() => router.push('/compete')}>
-            <ChevronLeft className="h-4 w-4" /> Back to Compete
-          </Button>
+        <div className="grid sm:grid-cols-3 gap-3">
           {me && (
-            <Button className="flex-1" onClick={rematch} loading={busy} disabled={busy}>
+            <Button size="lg" className="sm:col-span-1" onClick={rematch} loading={busy} disabled={busy}>
               <RotateCcw className="h-4 w-4" aria-hidden /> Rematch
             </Button>
           )}
+          <a href={whatsappUrl(resultMsg)} target="_blank" rel="noopener noreferrer" className={cn(arenaBtn('wa', 'lg'), 'w-full')}>
+            <WhatsAppIcon /> Share on WhatsApp
+          </a>
+          <Button size="lg" variant="secondary" onClick={() => router.push('/compete')}>
+            <ChevronLeft className="h-4 w-4" /> Back to Compete
+          </Button>
         </div>
       </div>
     )
@@ -295,14 +317,16 @@ export default function QuizRoomPage() {
   /* ─── COUNTDOWN ─── */
   if (s.phase === 'countdown') {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
+      <div className="px-4 py-5 sm:px-6 max-w-3xl mx-auto">
         {live}
-        <div className="text-center">
-          <motion.div key={secondsLeft} initial={{ scale: 1.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-8xl font-black gradient-text mb-4">
+        <section className="arena rounded-3xl min-h-[60vh] flex flex-col items-center justify-center text-center p-6">
+          <ArenaScene variant={s.players.length === 2 ? 'duel' : 'trophy'} className="absolute inset-0 opacity-40" />
+          <p className="relative arena-chip mb-4">{s.room.title}</p>
+          <motion.div key={secondsLeft} initial={{ scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative text-[7rem] sm:text-[9rem] leading-none font-black arena-gold-text tabular-nums">
             {secondsLeft}
           </motion.div>
-          <p className="text-xl text-slate-500">Battle starting…</p>
-        </div>
+          <p className="relative text-xl arena-muted mt-2">Get ready…</p>
+        </section>
       </div>
     )
   }
@@ -313,127 +337,132 @@ export default function QuizRoomPage() {
     const isReveal = s.phase === 'reveal'
     const chosen = s.myAnswer?.answer ?? pending
     const submitted = chosen !== null && chosen !== undefined
-    const pct = isReveal ? 0 : (msLeft / q.durationMs) * 100
-    const danger = !isReveal && pct < 25
+    const fraction = isReveal ? 0 : msLeft / q.durationMs
+    const danger = !isReveal && fraction < 0.25
     const letters = ['A', 'B', 'C', 'D', 'E', 'F']
     const norm = (x: string) => x.toLowerCase().trim()
 
     return (
-      <div className="min-h-screen p-4 lg:p-6 max-w-4xl mx-auto flex flex-col">
+      <div className="px-3 py-3 sm:px-6 sm:py-5 max-w-4xl mx-auto">
         {live}
-        <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-          <div className="flex items-center gap-2">
-            <Badge variant="purple" size="sm">Q{s.questionIndex + 1}/{s.totalQuestions}</Badge>
+        <section className="arena rounded-3xl p-4 sm:p-6">
+          {/* Top bar */}
+          <div className="flex items-center gap-3 sm:gap-4 mb-4">
             {isReveal ? (
-              <Badge variant="default" size="sm">Answer</Badge>
+              <div className="h-16 w-16 rounded-full arena-glass flex items-center justify-center flex-shrink-0">
+                {s.myAnswer?.isCorrect ? <CheckCircle className="h-8 w-8 text-[#4ccf8a]" aria-hidden /> : <XCircle className="h-8 w-8 text-[#ef7a7a]" aria-hidden />}
+              </div>
             ) : (
-              <Badge variant={danger ? 'red' : 'cyan'} size="sm"><Clock className="h-3 w-3" aria-hidden /> {secondsLeft}s</Badge>
+              <TimerRing fraction={fraction} seconds={secondsLeft} danger={danger} />
             )}
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-bold uppercase tracking-widest arena-faint">Question {s.questionIndex + 1} of {s.totalQuestions}</p>
+              <div className="mt-2 flex gap-1" aria-hidden>
+                {Array.from({ length: s.totalQuestions }).map((_, i) => (
+                  <span key={i} className={cn('h-1.5 flex-1 rounded-full', i < s.questionIndex ? 'bg-[#d8b98a]' : i === s.questionIndex ? 'bg-[#f6e4c6]' : 'bg-white/15')} />
+                ))}
+              </div>
+            </div>
+            <div className="text-right flex-shrink-0">
+              {s.teamScores ? (
+                <p className="font-black tabular-nums text-sm sm:text-base">A {s.teamScores.A} <span className="arena-faint">·</span> B {s.teamScores.B}</p>
+              ) : (
+                <>
+                  <p className="text-2xl sm:text-3xl font-black arena-gold-text tabular-nums leading-none">{me?.score ?? 0}</p>
+                  <p className="text-[0.7rem] arena-faint font-bold uppercase tracking-widest">points</p>
+                </>
+              )}
+            </div>
           </div>
-          {s.teamScores ? (
-            <div className="flex items-center gap-3 text-sm font-bold">
-              <span className={TEAM_STYLE.A.text}>A {s.teamScores.A}</span>
-              <span className="text-slate-400">vs</span>
-              <span className={TEAM_STYLE.B.text}>B {s.teamScores.B}</span>
+
+          {/* Question */}
+          <div className="arena-glass rounded-2xl p-4 sm:p-6 mb-4">
+            <div className="flex flex-wrap gap-2 mb-3">
+              <span className="arena-chip">{q.difficulty}</span>
+              {q.topicTag && <span className="arena-chip">{q.topicTag}</span>}
+            </div>
+            <h1 className="text-lg sm:text-2xl font-bold leading-snug whitespace-pre-line">{q.questionText}</h1>
+          </div>
+
+          {/* Answers */}
+          {q.options ? (
+            <div className={cn('grid gap-2.5 sm:gap-3', q.options.length > 2 ? 'sm:grid-cols-2' : 'grid-cols-2')}>
+              {q.options.map((opt, i) => {
+                const isChosen = chosen === opt
+                const isRight = isReveal && s.reveal && norm(opt) === norm(s.reveal.correctAnswer)
+                const isWrongChoice = isReveal && isChosen && !isRight
+                const state = isRight ? 'right' : isWrongChoice ? 'wrong' : isChosen ? 'chosen' : submitted || isReveal ? 'dim' : 'idle'
+                return (
+                  <button
+                    key={opt}
+                    onClick={() => submitAnswer(opt)}
+                    disabled={submitted || isReveal}
+                    aria-pressed={isChosen}
+                    data-state={state}
+                    className="arena-option arena-focus disabled:cursor-not-allowed min-h-[56px]"
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className={cn('h-9 w-9 rounded-xl font-black text-sm flex items-center justify-center flex-shrink-0', isChosen || isRight ? 'bg-[#f1dcb9] text-[#1a120b]' : 'bg-white/10 text-white')}>
+                        {letters[i]}
+                      </span>
+                      <span className="font-semibold text-[0.95rem] sm:text-base leading-snug">{opt}</span>
+                      {isRight && <CheckCircle className="h-5 w-5 text-[#4ccf8a] ml-auto flex-shrink-0" aria-label="Correct answer" />}
+                      {isWrongChoice && <XCircle className="h-5 w-5 text-[#ef7a7a] ml-auto flex-shrink-0" aria-label="Your answer, incorrect" />}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
           ) : (
-            <span className="text-sm font-bold text-allq-purple">{me?.score ?? 0} pts</span>
+            <form onSubmit={(e) => { e.preventDefault(); if (typed.trim()) submitAnswer(typed.trim()) }} className="flex flex-col sm:flex-row gap-2">
+              <label htmlFor="answer" className="sr-only">Your answer</label>
+              <input
+                id="answer"
+                value={submitted ? chosen ?? '' : typed}
+                onChange={(e) => setTyped(e.target.value)}
+                placeholder="Type your answer…"
+                disabled={submitted || isReveal}
+                autoFocus
+                className="arena-focus flex-1 rounded-2xl px-5 py-4 text-base bg-white/10 border border-white/20 text-white placeholder:text-white/40"
+              />
+              {!submitted && !isReveal && <button type="submit" disabled={!typed.trim()} className={arenaBtn('gold', 'lg')}>Submit</button>}
+            </form>
           )}
-        </div>
 
-        <div className="h-2 bg-slate-100 rounded-full mb-6 overflow-hidden" role="progressbar" aria-label="Time left" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
-          <div className={cn('h-full rounded-full transition-[width] duration-300 ease-linear', danger ? 'bg-allq-red' : 'bg-gradient-to-r from-allq-purple to-allq-cyan')} style={{ width: `${pct}%` }} />
-        </div>
+          {isReveal && s.reveal && (
+            <div className={cn('mt-4 rounded-2xl p-4 border', s.myAnswer?.isCorrect ? 'bg-[#4ccf8a]/15 border-[#4ccf8a]/40' : 'bg-white/5 border-white/15')}>
+              <p className="font-black">
+                {s.myAnswer?.isCorrect ? `Correct! +${s.myAnswer.points} pts` : s.myAnswer ? 'Not this time.' : "Time's up."}{' '}
+                <span className="font-normal arena-muted">Answer: {s.reveal.correctAnswer}</span>
+              </p>
+              {s.reveal.explanation && <p className="text-sm arena-muted mt-1">{s.reveal.explanation}</p>}
+            </div>
+          )}
+          {!isReveal && submitted && (
+            <p className="text-center text-sm text-[#8de3b4] mt-4 font-semibold"><CheckCircle className="h-4 w-4 inline mr-1" aria-hidden /> Locked in. Waiting for the others…</p>
+          )}
 
-        <div className="surface-card rounded-2xl p-6 mb-5">
-          <div className="flex items-center gap-2 mb-4">
-            <Badge variant="purple" size="sm">{q.difficulty}</Badge>
-            {q.topicTag && <Badge variant="default" size="sm">{q.topicTag}</Badge>}
-          </div>
-          <h1 className="text-xl lg:text-2xl font-bold text-slate-900 leading-relaxed">{q.questionText}</h1>
-        </div>
-
-        {q.options ? (
-          <div className={cn('grid gap-3', q.options.length > 2 ? 'sm:grid-cols-2' : 'grid-cols-1')}>
-            {q.options.map((opt, i) => {
-              const isChosen = chosen === opt
-              const isRight = isReveal && s.reveal && norm(opt) === norm(s.reveal.correctAnswer)
-              const isWrongChoice = isReveal && isChosen && !isRight
-              return (
-                <button
-                  key={opt}
-                  onClick={() => submitAnswer(opt)}
-                  disabled={submitted || isReveal}
-                  aria-pressed={isChosen}
-                  className={cn(
-                    'w-full text-left bg-white rounded-xl px-5 py-4 border-2 transition-all disabled:cursor-not-allowed',
-                    isRight ? 'border-emerald-500 bg-emerald-50'
-                      : isWrongChoice ? 'border-rose-500 bg-rose-50'
-                      : isChosen ? 'border-allq-purple/60 bg-allq-purple/10'
-                      : 'border-slate-200 hover:border-allq-purple/30',
-                    submitted && !isChosen && !isRight && 'opacity-60'
-                  )}
-                >
-                  <span className="flex items-center gap-3">
-                    <span className={cn('h-8 w-8 rounded-lg font-bold text-sm flex items-center justify-center flex-shrink-0', isChosen ? 'bg-allq-purple text-white' : 'bg-slate-100 text-slate-600')}>
-                      {letters[i]}
+          {/* Live scoreboard */}
+          <ul className="mt-5 flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" aria-label="Live scores">
+            {sorted.map((p, i) => (
+              <li key={p.userId} className={cn('flex-shrink-0 flex items-center gap-2 rounded-2xl pl-1.5 pr-3 py-1.5 arena-glass', p.userId === user?.id && 'ring-1 ring-[#d8b98a]')}>
+                <span className="relative">
+                  <PlayerAvatar name={p.name} size="sm" />
+                  {(isReveal || p.answered) && (
+                    <span className={cn('absolute -bottom-1 -right-1 h-4 w-4 rounded-full text-[0.6rem] font-black flex items-center justify-center', isReveal ? (p.lastCorrect ? 'bg-[#4ccf8a] text-black' : 'bg-[#ef7a7a] text-black') : 'bg-[#4ccf8a] text-black')} aria-hidden>
+                      {isReveal ? (p.lastCorrect ? '✓' : '✗') : '✓'}
                     </span>
-                    <span className="font-medium text-slate-900">{opt}</span>
-                    {isRight && <CheckCircle className="h-5 w-5 text-emerald-600 ml-auto" aria-label="Correct answer" />}
-                    {isWrongChoice && <XCircle className="h-5 w-5 text-rose-600 ml-auto" aria-label="Your answer, incorrect" />}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        ) : (
-          <form
-            onSubmit={(e) => { e.preventDefault(); if (typed.trim()) submitAnswer(typed.trim()) }}
-            className="flex gap-2"
-          >
-            <label htmlFor="answer" className="sr-only">Your answer</label>
-            <input
-              id="answer"
-              value={submitted ? chosen ?? '' : typed}
-              onChange={(e) => setTyped(e.target.value)}
-              placeholder="Type your answer and press Enter…"
-              disabled={submitted || isReveal}
-              autoFocus
-              className="input-light flex-1 rounded-xl px-5 py-4 text-base"
-            />
-            {!submitted && !isReveal && <Button type="submit" disabled={!typed.trim()}>Submit</Button>}
-          </form>
-        )}
-
-        {isReveal && s.reveal && (
-          <div className={cn('mt-5 rounded-xl p-4 border', s.myAnswer?.isCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200')}>
-            <p className="font-bold text-slate-900">
-              {s.myAnswer?.isCorrect ? `Correct! +${s.myAnswer.points} pts` : s.myAnswer ? 'Not this time.' : "Time's up."}{' '}
-              <span className="font-normal">Answer: {s.reveal.correctAnswer}</span>
-            </p>
-            {s.reveal.explanation && <p className="text-sm text-slate-700 mt-1">{s.reveal.explanation}</p>}
-          </div>
-        )}
-
-        {!isReveal && submitted && (
-          <p className="text-center text-sm text-emerald-700 mt-4"><CheckCircle className="h-4 w-4 inline mr-1" aria-hidden /> Answer locked in. Waiting for others…</p>
-        )}
-
-        <ul className="mt-5 flex items-center gap-3 overflow-x-auto pb-1" aria-label="Players">
-          {sorted.map((p) => (
-            <li key={p.userId} className={cn('flex-shrink-0 text-center surface-card rounded-xl p-2.5 min-w-[76px] border', p.team ? TEAM_STYLE[p.team].ring : p.userId === user?.id ? 'border-allq-purple/30' : 'border-slate-200')}>
-              <div className={cn(
-                'h-7 w-7 rounded-lg mx-auto mb-1 flex items-center justify-center text-white text-xs font-bold',
-                isReveal ? (p.lastCorrect ? 'bg-emerald-500' : 'bg-slate-400') : p.answered ? 'bg-allq-green' : 'bg-gradient-to-br from-allq-purple/60 to-allq-cyan/60'
-              )} aria-hidden>
-                {isReveal ? (p.lastCorrect ? '✓' : '✗') : p.answered ? '✓' : (p.name || 'U')[0].toUpperCase()}
-              </div>
-              <p className="text-[0.625rem] text-slate-600 truncate max-w-[70px]">{p.name?.split(' ')[0] || 'User'}</p>
-              <p className="text-xs font-bold text-slate-900">{p.score}</p>
-              <span className="sr-only">{p.answered ? 'has answered' : 'still thinking'}</span>
-            </li>
-          ))}
-        </ul>
+                  )}
+                </span>
+                <span className="text-xs leading-tight">
+                  <span className="block font-bold max-w-[80px] truncate">{i + 1}. {p.name?.split(' ')[0] || 'Player'}</span>
+                  <span className="block arena-gold-text font-black tabular-nums">{p.score}</span>
+                </span>
+                <span className="sr-only">{p.answered ? 'has answered' : 'still thinking'}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     )
   }
@@ -451,27 +480,27 @@ export default function QuizRoomPage() {
         setBusy(false)
       }
     }
+    const host = s.players.find((p) => p.isHost)
     return (
-      <div className="p-6 max-w-xl mx-auto">
-        <div className="surface-card rounded-2xl p-6">
-          <div className="flex items-center gap-2 mb-2 flex-wrap">
-            {s.room.isPrivate && <Badge variant="default" size="sm"><Lock className="h-3 w-3" aria-hidden /> Private</Badge>}
-            {s.room.teamMode && <Badge variant="cyan" size="sm"><Shield className="h-3 w-3" aria-hidden /> Team battle</Badge>}
-            <Badge variant="default" size="sm">{s.room.subject.title}</Badge>
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 mb-1">{s.room.title}</h1>
-          <p className="text-slate-500 mb-5">{s.players.length}/{s.room.maxPlayers} players · {s.room.questionCount} questions</p>
-          {s.room.isPrivate && (
-            <div className="mb-4">
-              <label htmlFor="room-code" className="block text-sm font-semibold text-slate-900 mb-1.5">Room code (not needed if you were invited)</label>
-              <input id="room-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={8} className="input-light w-full rounded-xl px-4 py-2.5 tracking-widest font-mono" />
+      <div className="px-4 py-5 sm:px-6 max-w-xl mx-auto">
+        <section className="arena rounded-3xl overflow-hidden">
+          <ArenaScene variant={s.room.maxPlayers === 2 ? 'duel' : 'trophy'} className="h-44 sm:h-56" />
+          <div className="p-5 sm:p-7 -mt-6 relative">
+            <p className="arena-chip mb-3">{host?.name ? `${host.name.split(' ')[0]} invited you` : "You're invited"}</p>
+            <h1 className="text-2xl sm:text-3xl font-black leading-tight">{s.room.title}</h1>
+            <p className="arena-muted mt-1">{s.room.subject.title} · {s.room.questionCount} questions · {s.players.length}/{s.room.maxPlayers} players</p>
+            {s.room.isPrivate && (
+              <div className="mt-5">
+                <label htmlFor="room-code" className="block text-sm font-bold mb-1.5">Room code <span className="arena-faint font-normal">(not needed if you were invited)</span></label>
+                <input id="room-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={8} className="arena-focus w-full rounded-2xl px-4 py-3 tracking-[0.35em] font-mono text-lg bg-white/10 border border-white/20 text-white" />
+              </div>
+            )}
+            <div className="mt-6 grid grid-cols-[auto_1fr] gap-3">
+              <button type="button" onClick={() => router.push('/compete')} className={arenaBtn('ghost', 'lg')}>Back</button>
+              <button type="button" onClick={joinRoom} disabled={busy} className={arenaBtn('gold', 'lg')}><Zap className="h-5 w-5" aria-hidden /> Join battle</button>
             </div>
-          )}
-          <div className="flex gap-3">
-            <Button variant="secondary" onClick={() => router.push('/compete')}>Back</Button>
-            <Button className="flex-1" onClick={joinRoom} disabled={busy}><Zap className="h-4 w-4" aria-hidden /> Join battle</Button>
           </div>
-        </div>
+        </section>
       </div>
     )
   }
@@ -480,124 +509,137 @@ export default function QuizRoomPage() {
   const shareLink = typeof window !== 'undefined' && s.room.inviteCode
     ? `${window.location.origin}/compete/room/${roomId}?code=${s.room.inviteCode}`
     : ''
-  const copy = async (text: string, what: string) => {
-    try { await navigator.clipboard.writeText(text); toast.success(`${what} copied`) } catch { toast.error('Copy failed', text) }
-  }
-  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
-  const share = async () => {
-    try {
-      await navigator.share({
-        title: s.room.title,
-        text: `Quiz me on ${s.room.subject.title} on AIIQ! Room code ${s.room.inviteCode}`,
-        url: shareLink,
-      })
-    } catch { /* closed the share sheet */ }
+  const isDuel = s.room.maxPlayers === 2
+  const inviteMsg = inviteMessage(s.room.subject.title, s.room.inviteCode, shareLink, isDuel)
+  const copyCode = async () => {
+    try { await navigator.clipboard.writeText(s.room.inviteCode || ''); toast.success('Code copied') } catch { /* ignore */ }
   }
 
   const PlayerCard = ({ p }: { p: Player }) => (
-    <li className={cn('surface-card rounded-xl p-4 flex items-center gap-3 border', p.userId === user?.id ? 'border-allq-purple/40' : 'border-slate-200')}>
-      <div aria-hidden className="h-10 w-10 rounded-xl bg-gradient-to-br from-allq-purple to-allq-cyan flex items-center justify-center text-white font-bold flex-shrink-0">
-        {(p.name || 'U')[0].toUpperCase()}
-      </div>
+    <li className={cn('arena-glass rounded-2xl p-3 flex items-center gap-3', p.userId === user?.id && 'ring-1 ring-[#d8b98a]')}>
+      <PlayerAvatar name={p.name} />
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-slate-900 truncate">
+        <p className="font-bold truncate">
           {p.name || 'Anonymous'}
-          {p.userId === user?.id && <span className="text-allq-purple"> (You)</span>}
-          {p.isHost && <Crown className="h-3.5 w-3.5 inline ml-1 text-allq-amber" aria-label="Host" />}
+          {p.userId === user?.id && <span className="arena-gold-text"> (You)</span>}
+          {p.isHost && <Crown className="h-3.5 w-3.5 inline ml-1 text-[#efd9b8]" aria-label="Host" />}
         </p>
-        <p className="text-xs text-slate-500">ELO {p.eloRating} · {p.isReady ? 'Ready' : 'Not ready'}</p>
+        <p className={cn('text-xs font-semibold', p.isReady ? 'text-[#8de3b4]' : 'arena-faint')}>{p.isReady ? 'Ready' : 'Not ready'}</p>
       </div>
       {s.isHost && s.room.teamMode && p.userId !== user?.id && (
-        <Button size="sm" variant="ghost" onClick={() => action({ action: 'team', userId: p.userId, team: p.team === 'A' ? 'B' : 'A' })} aria-label={`Move ${p.name || 'player'} to Team ${p.team === 'A' ? 'B' : 'A'}`}>
+        <button type="button" className={cn(arenaBtn('ghost'), 'min-h-[36px] px-3 py-1.5')} onClick={() => action({ action: 'team', userId: p.userId, team: p.team === 'A' ? 'B' : 'A' })} aria-label={`Move ${p.name || 'player'} to Team ${p.team === 'A' ? 'B' : 'A'}`}>
           → {p.team === 'A' ? 'B' : 'A'}
-        </Button>
+        </button>
       )}
-      {p.isReady && <CheckCircle className="h-5 w-5 text-emerald-600 flex-shrink-0" aria-hidden />}
     </li>
   )
 
+  const opponent = isDuel ? s.players.find((p) => p.userId !== user?.id) : null
+
   return (
-    <div className="p-6 max-w-4xl mx-auto">
+    <div className="px-3 py-3 sm:px-6 sm:py-5 max-w-5xl mx-auto">
       {live}
-      <button onClick={leave} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 mb-6 transition-colors">
-        <ChevronLeft className="h-4 w-4" /> Leave room
+      <button onClick={leave} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-ink mb-3 min-h-[40px]">
+        <ChevronLeft className="h-4 w-4" aria-hidden /> Leave room
       </button>
 
-      <div className="surface-card rounded-2xl p-6 mb-6">
-        <div className="flex items-start justify-between flex-wrap gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <Badge variant="green" size="sm">Waiting for players</Badge>
-              {s.room.isPrivate && <Badge variant="default" size="sm"><Lock className="h-3 w-3" aria-hidden /> Private</Badge>}
-              {s.room.teamMode && <Badge variant="cyan" size="sm"><Shield className="h-3 w-3" aria-hidden /> Team battle</Badge>}
-              <Badge variant="default" size="sm">{s.room.subject.title}</Badge>
+      <section className="arena rounded-3xl overflow-hidden mb-5">
+        <div className="grid lg:grid-cols-[1.2fr_1fr]">
+          <div className="p-5 sm:p-8 relative z-10">
+            <div className="flex flex-wrap gap-2 mb-3">
+              <span className="arena-chip"><span className="h-2 w-2 rounded-full bg-[#4ccf8a] arena-live-dot" aria-hidden /> Waiting for players</span>
+              {s.room.isPrivate && <span className="arena-chip"><Lock className="h-3 w-3" aria-hidden /> Private</span>}
+              {s.room.teamMode && <span className="arena-chip"><Shield className="h-3 w-3" aria-hidden /> Teams</span>}
             </div>
-            <h1 className="text-2xl font-black text-slate-900">{s.room.title}</h1>
-            <p className="text-slate-500 mt-1">{s.players.length}/{s.room.maxPlayers} players · {s.room.questionCount} questions</p>
-          </div>
-          {s.room.inviteCode && (
-            <div className="text-right">
-              <p className="text-xs text-ink-muted mb-1">Room code</p>
-              <button onClick={() => copy(s.room.inviteCode!, 'Code')} className="font-mono text-2xl font-black tracking-widest text-ink hover:text-allq-purple" aria-label={`Room code ${s.room.inviteCode.split('').join(' ')}. Copy`}>
-                {s.room.inviteCode}
+            <h1 className="text-2xl sm:text-4xl font-black leading-tight">{s.room.title}</h1>
+            <p className="arena-muted mt-1">{s.room.subject.title} · {s.room.questionCount} questions · {s.players.length}/{s.room.maxPlayers} players</p>
+
+            {s.room.inviteCode && (
+              <div className="mt-5 flex items-center gap-3 flex-wrap">
+                <button type="button" onClick={copyCode} className="arena-glass arena-focus rounded-2xl px-4 py-2 text-left" aria-label={`Room code ${s.room.inviteCode.split('').join(' ')}. Copy`}>
+                  <span className="block text-[0.65rem] font-bold uppercase tracking-widest arena-faint">Room code</span>
+                  <span className="block font-mono text-2xl sm:text-3xl font-black tracking-[0.3em] arena-gold-text">{s.room.inviteCode}</span>
+                </button>
+              </div>
+            )}
+            {shareLink && <InviteShareBar link={shareLink} message={inviteMsg} className="mt-5" />}
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <button type="button" onClick={() => setShowInvite(true)} className="text-sm font-semibold underline underline-offset-4 arena-muted hover:text-white">
+                <UserPlus className="h-4 w-4 inline mr-1" aria-hidden />Invite AIIQ friends or by email
               </button>
             </div>
+          </div>
+
+          {isDuel ? (
+            <div className="relative min-h-[220px] lg:min-h-full flex items-center justify-center p-6">
+              <ArenaScene variant="duel" className="absolute inset-0 opacity-70" />
+              <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-3 w-full max-w-sm">
+                <div className="text-center">
+                  <PlayerAvatar name={me?.name ?? user?.name ?? null} size="xl" ring className="mx-auto" />
+                  <p className="mt-2 font-bold truncate">You</p>
+                </div>
+                <span className="text-3xl font-black arena-gold-text">VS</span>
+                <div className="text-center">
+                  {opponent ? (
+                    <PlayerAvatar name={opponent.name} size="xl" className="mx-auto" />
+                  ) : (
+                    <div className="h-24 w-24 mx-auto rounded-2xl border-2 border-dashed border-white/30 flex items-center justify-center arena-faint text-4xl" aria-hidden>?</div>
+                  )}
+                  <p className="mt-2 font-bold truncate">{opponent?.name?.split(' ')[0] ?? 'Waiting…'}</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <ArenaScene className="hidden lg:block min-h-[280px]" />
           )}
         </div>
-        <div className="flex flex-wrap gap-2 mt-4">
-          <Button size="sm" variant="secondary" onClick={() => setShowInvite(true)}><UserPlus className="h-4 w-4" aria-hidden /> Invite friends</Button>
-          {shareLink && <Button size="sm" variant="ghost" onClick={() => copy(shareLink, 'Invite link')}><Copy className="h-4 w-4" aria-hidden /> Copy invite link</Button>}
-          {shareLink && canShare && <Button size="sm" variant="ghost" onClick={share}><Share2 className="h-4 w-4" aria-hidden /> Share</Button>}
-        </div>
-        {shareLink && (
-          <p className="text-xs text-ink-muted mt-3">
-            Anyone with the link can join, even friends without an account yet: they sign up and land straight in this room.
-          </p>
-        )}
-      </div>
+      </section>
 
       {s.room.teamMode ? (
-        <div className="grid md:grid-cols-2 gap-4 mb-8">
+        <div className="grid md:grid-cols-2 gap-4 mb-5">
           {(['A', 'B'] as const).map((t) => {
             const members = s.players.filter((p) => p.team === t)
             return (
-              <section key={t} aria-labelledby={`team-${t}`} className={cn('rounded-2xl p-4 border-2', TEAM_STYLE[t].ring, TEAM_STYLE[t].bg)}>
-                <div className="flex items-center justify-between mb-3">
-                  <h2 id={`team-${t}`} className={cn('font-black text-lg', TEAM_STYLE[t].text)}>{TEAM_STYLE[t].label} ({members.length})</h2>
+              <section key={t} aria-labelledby={`team-${t}`} className="arena rounded-3xl p-4">
+                <div className="flex items-center justify-between mb-3 gap-2">
+                  <h2 id={`team-${t}`} className="font-black text-lg">{TEAM_STYLE[t].label} <span className="arena-faint">({members.length})</span></h2>
                   {me && me.team !== t && (
-                    <Button size="sm" variant="secondary" onClick={() => action({ action: 'team', team: t })} disabled={busy}>Join {TEAM_STYLE[t].label}</Button>
+                    <button type="button" className={arenaBtn('ghost')} onClick={() => action({ action: 'team', team: t })} disabled={busy}>Join {TEAM_STYLE[t].label}</button>
                   )}
                 </div>
                 <ul className="space-y-2">
                   {members.map((p) => <PlayerCard key={p.userId} p={p} />)}
-                  {!members.length && <li className="text-sm text-slate-500">No one yet</li>}
+                  {!members.length && <li className="text-sm arena-faint">No one yet</li>}
                 </ul>
               </section>
             )
           })}
         </div>
-      ) : (
-        <>
-          <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-            <Users className="h-5 w-5 text-allq-cyan" aria-hidden /> Players ({s.players.length}/{s.room.maxPlayers})
+      ) : !isDuel ? (
+        <section className="arena rounded-3xl p-4 sm:p-5 mb-5" aria-labelledby="players-h">
+          <h2 id="players-h" className="font-black text-lg mb-3 flex items-center gap-2">
+            <Users className="h-5 w-5 text-[#efd9b8]" aria-hidden /> Players <span className="arena-faint">({s.players.length}/{s.room.maxPlayers})</span>
           </h2>
-          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
+          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {s.players.map((p) => <PlayerCard key={p.userId} p={p} />)}
           </ul>
-        </>
-      )}
+        </section>
+      ) : null}
 
-      <div className="flex gap-3 flex-wrap">
-        <Button variant="secondary" onClick={() => action({ action: 'ready', ready: !me?.isReady })} disabled={busy}>
-          <CheckCircle className="h-4 w-4" aria-hidden /> {me?.isReady ? 'Not ready' : "I'm ready"}
-        </Button>
-        {s.isHost ? (
-          <Button className="flex-1" onClick={() => action({ action: 'start' })} disabled={busy}>
-            <Play className="h-4 w-4" aria-hidden /> Start battle
-          </Button>
-        ) : (
-          <p className="flex-1 self-center text-sm text-slate-500">Waiting for the host to start the battle…</p>
-        )}
+      {/* Sticky action bar: easy to reach with a thumb */}
+      <div className="sticky bottom-20 lg:bottom-4 z-30">
+        <div className="arena rounded-3xl p-3 pl-16 sm:pl-16 lg:pl-3 flex gap-2 sm:gap-3 items-center">
+          <button type="button" onClick={() => action({ action: 'ready', ready: !me?.isReady })} disabled={busy} className={arenaBtn('ghost', 'lg')}>
+            <CheckCircle className="h-5 w-5" aria-hidden /> <span className="whitespace-nowrap">{me?.isReady ? 'Not ready' : 'Ready'}</span>
+          </button>
+          {s.isHost ? (
+            <button type="button" onClick={() => action({ action: 'start' })} disabled={busy} className={cn(arenaBtn('gold', 'lg'), 'flex-1')}>
+              <Play className="h-5 w-5" aria-hidden /> <span className="whitespace-nowrap">Start battle</span>
+            </button>
+          ) : (
+            <p className="flex-1 text-sm arena-muted text-center">Waiting for the host to start…</p>
+          )}
+        </div>
       </div>
 
       <InviteFriendsModal
