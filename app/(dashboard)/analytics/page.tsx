@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHero3D } from '@/components/three/page-hero'
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
@@ -88,11 +89,13 @@ export default function AnalyticsPage() {
     return (
       <div className="app-canvas px-5 py-7 lg:px-9 lg:py-9">
         <div className="max-w-3xl mx-auto">
-          <p className="label-eyebrow mb-2">Analytics</p>
-          <h1 className="display text-3xl sm:text-4xl mb-2">Know where you stand.</h1>
-          <p className="text-sm text-ink-secondary mb-8 max-w-lg leading-relaxed">
-            Accuracy per topic, activity over time, and the weak spots worth revising next.
-          </p>
+          <PageHero3D
+            scene="bars"
+            compact
+            eyebrow={<>📈 Analytics</>}
+            title="Know where you stand."
+            subtitle="Accuracy per topic, activity over time, and the weak spots worth revising next."
+          />
 
           <div className="surface-card p-10 text-center">
             <span className="h-12 w-12 rounded-2xl bg-gold-50 border border-gold-200 flex items-center justify-center mx-auto mb-4">
@@ -124,13 +127,13 @@ export default function AnalyticsPage() {
   return (
     <div className="app-canvas px-5 py-7 lg:px-9 lg:py-9">
       <div className="max-w-5xl mx-auto">
-        <div className="mb-7">
-          <p className="label-eyebrow mb-2">Analytics</p>
-          <h1 className="display text-3xl sm:text-4xl mb-2">Your performance</h1>
-          <p className="text-sm text-ink-secondary">
-            Everything here is calculated from quizzes you have actually completed.
-          </p>
-        </div>
+        <PageHero3D
+          scene="bars"
+          compact
+          eyebrow={<>📈 Analytics</>}
+          title="Your performance"
+          subtitle="Everything here is calculated from quizzes you have actually completed."
+        />
 
         {isLoading ? (
           <div className="space-y-5">

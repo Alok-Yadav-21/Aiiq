@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHero3D } from '@/components/three/page-hero'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
@@ -44,13 +45,13 @@ export default function LeaderboardPage() {
   return (
     <div className="app-canvas px-5 py-7 lg:px-9 lg:py-9">
       <div className="max-w-4xl mx-auto">
-        <div className="mb-7">
-          <p className="label-eyebrow mb-2">Standings</p>
-          <h1 className="display text-3xl sm:text-4xl mb-2">Leaderboard</h1>
-          <p className="text-sm text-ink-secondary">
-            Ranked by points earned and accuracy across completed quizzes.
-          </p>
-        </div>
+        <PageHero3D
+          scene="trophy"
+          compact
+          eyebrow={<>🏆 Standings</>}
+          title="Leaderboard"
+          subtitle="Ranked by points earned and accuracy across completed quizzes. Climb to the top."
+        />
 
         {/* Period filter */}
         <div className="flex gap-1 mb-7 border-b border-line-warm">

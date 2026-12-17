@@ -3,7 +3,10 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Award, CheckCircle2, Loader2, XCircle } from 'lucide-react'
+import { Award, CheckCircle2, Loader2, XCircle, Zap } from 'lucide-react'
+import { Confetti } from '@/components/compete/ui'
+import { Stars } from './game'
+import { starsFor } from '@/lib/cyber/game'
 import { CYBER_PROGRESS_KEY } from './use-cyber'
 import { cn } from '@/lib/utils'
 
@@ -87,30 +90,36 @@ export function CyberQuiz({ slug }: { slug: string }) {
   if (result) {
     return (
       <div className="space-y-5">
-        <div className={cn('surface-card p-6 text-center', result.passed ? 'bg-success-tint' : 'bg-warning-tint')}>
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink-muted mb-1">{result.passed ? 'Module passed' : 'Not passed yet'}</p>
-          <p className="text-5xl font-black text-ink mb-1">{result.score}%</p>
-          <p className="text-sm text-ink-secondary">
+        {result.passed && result.pointsAwarded > 0 && <Confetti />}
+        <div className="arena cyber-arena rounded-3xl p-6 sm:p-8 text-center reward-pop">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] cyber-text mb-2">{result.passed ? 'Mission complete' : 'Mission not cleared yet'}</p>
+          <p className="text-6xl font-black tabular-nums mb-2">{result.score}%</p>
+          {result.passed && <Stars count={starsFor(result.score)} size="md" className="justify-center mb-2" />}
+          <p className="text-sm cyber-muted">
             {result.correct} of {result.total} correct · pass mark {data.passMark}%
-            {result.pointsAwarded > 0 && <> · <span className="font-bold text-gold-700">+{result.pointsAwarded} points</span></>}
+            {!result.passed && <> · you need {data.passMark}% to unlock the next mission</>}
           </p>
+          {result.pointsAwarded > 0 && (
+            <p className="mt-3 inline-flex items-center gap-1.5 arena-chip text-sm py-1.5 px-4"><Zap className="h-4 w-4" aria-hidden /> +{result.pointsAwarded} XP</p>
+          )}
           {result.badge && (
-            <div className="mt-5 inline-flex items-center gap-3 rounded-xl bg-white border border-gold-200 px-4 py-3">
-              <Award className="h-6 w-6 text-gold-deep" />
-              <div className="text-left">
-                <p className="text-sm font-bold text-ink">Badge earned: {result.badge.name}</p>
-                <p className="text-xs text-ink-muted">{result.badge.description}</p>
-              </div>
+            <div className="mt-6 flex flex-col items-center gap-2">
+              <div className="coin coin-spin-once" data-earned="true"><Award className="h-8 w-8" aria-hidden /></div>
+              <p className="text-sm font-black">Badge unlocked: <span className="arena-gold-text">{result.badge.name}</span></p>
+              <p className="text-xs cyber-muted">{result.badge.description}</p>
             </div>
           )}
-          <div className="flex flex-wrap justify-center gap-3 mt-5">
-            <button onClick={retry} className="rounded-xl border border-line-warm bg-white px-4 h-10 text-sm font-semibold text-ink-secondary hover:border-gold-300">Try again</button>
-            {result.nextModule ? (
-              <Link href={`/cyber/${result.nextModule.slug}`} className="btn-grad text-white rounded-xl px-5 h-10 inline-flex items-center text-sm font-semibold">
-                Next: {result.nextModule.title}
+          {result.passed && starsFor(result.score) < 3 && (
+            <p className="text-xs cyber-faint mt-4">Replay for a perfect score to collect all 3 stars.</p>
+          )}
+          <div className="flex flex-wrap justify-center gap-3 mt-6">
+            <button onClick={retry} className="arena-focus arena-btn-ghost rounded-2xl px-5 min-h-[48px] text-sm">{result.passed ? 'Replay for stars' : 'Try again'}</button>
+            {result.passed && result.nextModule ? (
+              <Link href={`/cyber/${result.nextModule.slug}`} className="arena-focus arena-btn-gold rounded-2xl px-5 min-h-[48px] inline-flex items-center text-sm">
+                Next mission: {result.nextModule.title}
               </Link>
             ) : (
-              <Link href="/cyber" className="btn-grad text-white rounded-xl px-5 h-10 inline-flex items-center text-sm font-semibold">Back to the course</Link>
+              <Link href="/cyber" className="arena-focus arena-btn-gold rounded-2xl px-5 min-h-[48px] inline-flex items-center text-sm">World map</Link>
             )}
           </div>
         </div>

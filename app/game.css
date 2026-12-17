@@ -1,0 +1,248 @@
+/* ─── Game layer: 3D level maps, XP, ranks, coins ─────────────────────────────
+   Used by the Cyber Security course (dark "cyber arena") and the 3D page heroes.
+   Builds on .arena from arena.css. Text on these panels is light by design. */
+
+.cyber-canvas {
+  min-height: calc(100vh - 4rem);
+  color: #eaf7f6;
+  background:
+    radial-gradient(80% 50% at 80% 0%, rgba(56, 225, 208, 0.14), transparent 60%),
+    radial-gradient(60% 50% at 0% 40%, rgba(216, 185, 138, 0.10), transparent 60%),
+    linear-gradient(180deg, #08111c 0%, #070d16 50%, #05080f 100%);
+}
+
+.arena.cyber-arena {
+  color: #eaf7f6;
+  background:
+    radial-gradient(120% 80% at 85% 10%, rgba(56, 225, 208, 0.20), transparent 55%),
+    radial-gradient(90% 70% at 0% 100%, rgba(216, 185, 138, 0.16), transparent 60%),
+    linear-gradient(160deg, #0f1b2a 0%, #0a1320 60%, #070d16 100%);
+  border-color: rgba(120, 240, 228, 0.16);
+}
+.arena.cyber-arena::before {
+  background-image:
+    linear-gradient(rgba(56, 225, 208, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 225, 208, 0.13) 1px, transparent 1px);
+}
+.cyber-arena .arena-chip { border-color: rgba(120, 240, 228, 0.28); color: #d6fbf7; }
+.cyber-text { color: #6ff0e3; }
+.cyber-muted { color: rgba(234, 247, 246, 0.7); }
+.cyber-faint { color: rgba(234, 247, 246, 0.5); }
+.cyber-glass {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(120, 240, 228, 0.16);
+  backdrop-filter: blur(10px);
+}
+
+/* XP bar */
+.xp-track {
+  height: 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.xp-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38e1d0, #a7f3ec 55%, #f1dcb9);
+  box-shadow: 0 0 18px rgba(56, 225, 208, 0.6);
+  transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Level map board: the whole path is tilted back like a game board */
+.game-board { position: relative; }
+@media (min-width: 640px) {
+  .game-board { transform: perspective(1100px) rotateX(16deg); transform-origin: 50% 100%; }
+}
+.game-path { stroke: rgba(120, 240, 228, 0.28); stroke-width: 4; stroke-dasharray: 2 12; stroke-linecap: round; fill: none; }
+.game-path-done { stroke: #6ff0e3; stroke-width: 5; stroke-linecap: round; fill: none; filter: drop-shadow(0 0 6px rgba(56, 225, 208, 0.8)); }
+
+/* 3D pedestal node */
+.game-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  width: 9rem;
+  text-align: center;
+  outline: none;
+}
+.game-node-disc {
+  position: relative;
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1.25rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.game-node[data-state='available'] .game-node-disc {
+  color: #062a27;
+  background: radial-gradient(circle at 35% 30%, #c9fff9, #38e1d0 55%, #0f8f84);
+  box-shadow: 0 6px 0 #0b5f58, 0 12px 0 #06403b, 0 20px 30px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(56, 225, 208, 0.18), 0 0 40px rgba(56, 225, 208, 0.55);
+  animation: node-pulse 2.2s ease-in-out infinite;
+}
+.game-node[data-state='passed'] .game-node-disc {
+  color: #2a1a0b;
+  background: radial-gradient(circle at 35% 30%, #fff3dc, #d8b98a 55%, #9a6a42);
+  box-shadow: 0 6px 0 #7a5233, 0 12px 0 #4d331f, 0 20px 30px rgba(0, 0, 0, 0.55), 0 0 26px rgba(216, 185, 138, 0.45);
+}
+.game-node[data-state='locked'] .game-node-disc {
+  color: rgba(234, 247, 246, 0.45);
+  background: radial-gradient(circle at 35% 30%, #3a4656, #1c2532 60%, #121923);
+  box-shadow: 0 6px 0 #0c121a, 0 12px 0 #080c12, 0 18px 24px rgba(0, 0, 0, 0.5);
+}
+.game-node[data-state='chest'] .game-node-disc { background: none; box-shadow: none; width: 5rem; height: 5rem; }
+.game-node:not([data-state='locked']):hover .game-node-disc,
+.game-node:focus-visible .game-node-disc { transform: translateY(-6px) scale(1.06); }
+.game-node:focus-visible .game-node-disc { outline: 3px solid #6ff0e3; outline-offset: 6px; }
+.game-node-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #eaf7f6;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+.game-node[data-state='locked'] .game-node-label { color: rgba(234, 247, 246, 0.5); }
+.game-stars { display: flex; gap: 2px; height: 0.9rem; }
+
+/* Treasure chest at the end of each world */
+.game-chest {
+  display: block;
+  width: 4.4rem;
+  height: 3.4rem;
+  position: relative;
+  transform-style: preserve-3d;
+}
+.game-chest-body, .game-chest-lid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 0.5rem;
+  border: 2px solid rgba(0, 0, 0, 0.35);
+}
+.game-chest-body { bottom: 0; height: 60%; background: linear-gradient(180deg, #8a5a35, #5b3a22); box-shadow: 0 8px 0 #3a2414, 0 16px 26px rgba(0, 0, 0, 0.55); }
+.game-chest-lid {
+  top: 0;
+  height: 48%;
+  background: linear-gradient(180deg, #a56f43, #7a5233);
+  transform-origin: 50% 100%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.game-chest::after { /* gold band + lock */
+  content: '';
+  position: absolute;
+  left: 44%;
+  width: 12%;
+  top: 30%;
+  height: 34%;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #f6e4c6, #b5835a);
+}
+.game-chest[data-open='true'] .game-chest-lid { transform: rotateX(-110deg) translateY(-4px); }
+.game-chest[data-open='true']::before {
+  content: '';
+  position: absolute;
+  inset: -40% -30% 30%;
+  background: radial-gradient(circle, rgba(255, 226, 160, 0.9), transparent 65%);
+  filter: blur(6px);
+  animation: chest-glow 2.4s ease-in-out infinite;
+}
+.game-chest[data-open='false'] { filter: grayscale(0.7) brightness(0.6); }
+
+/* Spinning 3D badge coins */
+.coin {
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: 0 auto;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.coin[data-earned='true'] {
+  color: #3a250f;
+  background: radial-gradient(circle at 35% 30%, #fff3dc, #e5c592 45%, #a5734a 100%);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.35), inset 0 -6px 10px rgba(90, 55, 25, 0.5), 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 24px rgba(216, 185, 138, 0.4);
+}
+.coin[data-earned='false'] {
+  color: rgba(234, 247, 246, 0.35);
+  background: radial-gradient(circle at 35% 30%, #2f3a48, #151d28);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.06), 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+.coin-card:hover .coin[data-earned='true'],
+.coin-card:focus-within .coin[data-earned='true'] { transform: rotateY(360deg); }
+
+/* Generic 3D tilt-on-hover for cards */
+.tilt-3d { transition: transform 0.25s ease, box-shadow 0.25s ease; transform: perspective(900px) translateZ(0); }
+.tilt-3d:hover { transform: perspective(900px) rotateX(3deg) translateY(-4px); box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.5); }
+
+/* Mission step tracker (module page) */
+.mission-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  outline: none;
+}
+.mission-step-disc {
+  height: 2.9rem;
+  width: 2.9rem;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+  color: rgba(234, 247, 246, 0.7);
+  background: radial-gradient(circle at 35% 30%, #3a4656, #1c2532);
+  box-shadow: 0 4px 0 #0c121a, 0 10px 16px rgba(0, 0, 0, 0.45);
+}
+.mission-step[data-done='true'] .mission-step-disc {
+  color: #2a1a0b;
+  background: radial-gradient(circle at 35% 30%, #fff3dc, #d8b98a 55%, #9a6a42);
+  box-shadow: 0 4px 0 #7a5233, 0 10px 16px rgba(0, 0, 0, 0.45);
+}
+.mission-step[aria-selected='true'] .mission-step-disc {
+  color: #062a27;
+  background: radial-gradient(circle at 35% 30%, #c9fff9, #38e1d0 55%, #0f8f84);
+  box-shadow: 0 4px 0 #0b5f58, 0 10px 16px rgba(0, 0, 0, 0.45), 0 0 26px rgba(56, 225, 208, 0.6);
+  transform: translateY(-3px);
+}
+.mission-step:hover .mission-step-disc { transform: translateY(-3px); }
+.mission-step:focus-visible .mission-step-disc { outline: 3px solid #6ff0e3; outline-offset: 4px; }
+
+/* Reward pop-up */
+.reward-pop { animation: reward-pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+
+@keyframes node-pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.18); }
+}
+@keyframes chest-glow { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+@keyframes reward-pop { 0% { transform: scale(0.6) translateY(20px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .game-node-disc, .coin, .reward-pop, .game-chest::before, .tilt-3d { animation: none !important; transition: none !important; }
+  .tilt-3d:hover { transform: none; }
+}
+html.a11y-reduce-motion .tilt-3d:hover { transform: none; }
+.coin-spin-once { animation: coin-spin 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both; }
+@keyframes coin-spin { 0% { transform: rotateY(0) scale(0.4); } 100% { transform: rotateY(720deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .coin-spin-once { animation: none; } }
+html.a11y-reduce-motion .coin-spin-once, html.a11y-reduce-motion .reward-pop { animation: none; }
+
+/* Clickable cards across the app lift in 3D on hover */
+a.surface-card { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.2s ease; }
+a.surface-card:hover { transform: perspective(900px) rotateX(2.5deg) translateY(-3px); box-shadow: 0 22px 36px -22px rgba(40, 25, 10, 0.45); }
+@media (prefers-reduced-motion: reduce) { a.surface-card:hover { transform: none; } }
+html.a11y-reduce-motion a.surface-card:hover { transform: none; }

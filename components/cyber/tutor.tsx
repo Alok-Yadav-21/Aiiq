@@ -39,7 +39,8 @@ function Rich({ text }: { text: string }) {
   )
 }
 
-export function CyberTutor({ slug, title }: { slug?: string; title?: string }) {
+export function CyberTutor({ slug, title, tone = 'light' }: { slug?: string; title?: string; tone?: 'light' | 'dark' }) {
+  const d = tone === 'dark'
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<Msg[]>([])
   const [input, setInput] = useState('')
@@ -89,29 +90,29 @@ export function CyberTutor({ slug, title }: { slug?: string; title?: string }) {
   const unavailable = status.data && !status.data.available
 
   return (
-    <section className="surface-card overflow-hidden" aria-labelledby="cyber-tutor-title">
+    <section className={cn('overflow-hidden', d ? 'arena cyber-arena rounded-3xl' : 'surface-card')} aria-labelledby="cyber-tutor-title">
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="w-full flex items-center gap-3 p-4 sm:p-5 text-left hover:bg-black/[0.02]"
+        className={cn('w-full flex items-center gap-3 p-4 sm:p-5 text-left', d ? 'hover:bg-white/5' : 'hover:bg-black/[0.02]')}
       >
-        <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gold-100 text-gold-800">
+        <span className={cn('flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl', d ? 'bg-[#38e1d0]/15 text-[#6ff0e3]' : 'bg-gold-100 text-gold-800')}>
           <Sparkles className="h-5 w-5" aria-hidden />
         </span>
         <span className="flex-1 min-w-0">
-          <span id="cyber-tutor-title" className="block font-bold text-ink">Ask the AI tutor</span>
-          <span className="block text-xs text-ink-muted">
+          <span id="cyber-tutor-title" className={cn('block font-bold', d ? 'text-white' : 'text-ink')}>{d ? 'Ask the AI tutor (your mission guide)' : 'Ask the AI tutor'}</span>
+          <span className={cn('block text-xs', d ? 'cyber-muted' : 'text-ink-muted')}>
             {title ? `Questions about “${title}”, or anything in cyber security` : 'Ask anything about cyber security'} · powered by Gemini, with ChatGPT as backup
           </span>
         </span>
-        <ChevronDown className={cn('h-5 w-5 text-ink-muted transition-transform', open && 'rotate-180')} aria-hidden />
+        <ChevronDown className={cn('h-5 w-5 transition-transform', d ? 'cyber-muted' : 'text-ink-muted', open && 'rotate-180')} aria-hidden />
       </button>
 
       {open && (
-        <div className="border-t border-line-warm p-4 sm:p-5 space-y-4">
-          {status.isLoading && <p className="text-sm text-ink-muted flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Connecting…</p>}
+        <div className={cn('border-t p-4 sm:p-5 space-y-4', d ? 'border-white/10' : 'border-line-warm')}>
+          {status.isLoading && <p className={cn('text-sm flex items-center gap-2', d ? 'cyber-muted' : 'text-ink-muted')}><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Connecting…</p>}
           {unavailable && (
-            <p className="rounded-xl bg-gold-50 border border-gold-200 p-3 text-sm text-ink-secondary">
+            <p className={cn('rounded-xl p-3 text-sm', d ? 'cyber-glass cyber-muted' : 'bg-gold-50 border border-gold-200 text-ink-secondary')}>
               The AI tutor is not switched on yet. It starts working as soon as the site owner adds a Gemini (or OpenAI) API key. Everything else in the course works without it.
             </p>
           )}
@@ -119,7 +120,7 @@ export function CyberTutor({ slug, title }: { slug?: string; title?: string }) {
           {messages.length === 0 && !unavailable && (
             <div className="flex flex-wrap gap-2">
               {QUICK.map((q) => (
-                <button key={q} onClick={() => send(q)} disabled={busy || !status.data?.available} className="rounded-full border border-line-warm bg-white px-3 py-1.5 text-xs font-semibold text-ink-secondary hover:border-gold-300 disabled:opacity-50">
+                <button key={q} onClick={() => send(q)} disabled={busy || !status.data?.available} className={cn('rounded-full px-3 py-1.5 text-xs font-semibold disabled:opacity-50', d ? 'arena-chip hover:bg-white/15' : 'border border-line-warm bg-white text-ink-secondary hover:border-gold-300')}>
                   {q}
                 </button>
               ))}
@@ -130,19 +131,19 @@ export function CyberTutor({ slug, title }: { slug?: string; title?: string }) {
             <div className="max-h-[28rem] overflow-y-auto space-y-3 pr-1" aria-live="polite">
               {messages.map((m, i) => (
                 <div key={i} className={cn('flex gap-2', m.role === 'user' && 'justify-end')}>
-                  {m.role === 'assistant' && <Bot className="h-5 w-5 flex-shrink-0 mt-1 text-gold-deep" aria-hidden />}
-                  <div className={cn('rounded-2xl px-4 py-2.5 text-sm leading-relaxed max-w-[85%]', m.role === 'user' ? 'bg-gold-100 text-ink' : 'bg-black/[0.04] text-ink-secondary')}>
+                  {m.role === 'assistant' && <Bot className={cn('h-5 w-5 flex-shrink-0 mt-1', d ? 'cyber-text' : 'text-gold-deep')} aria-hidden />}
+                  <div className={cn('rounded-2xl px-4 py-2.5 text-sm leading-relaxed max-w-[85%]', m.role === 'user' ? (d ? 'bg-[#f1dcb9] text-[#1a120b]' : 'bg-gold-100 text-ink') : d ? 'bg-white/[0.07] text-[#eaf7f6]' : 'bg-black/[0.04] text-ink-secondary')}>
                     <span className="sr-only">{m.role === 'user' ? 'You: ' : 'Tutor: '}</span>
                     {m.role === 'assistant' ? <Rich text={m.content} /> : m.content}
                   </div>
                 </div>
               ))}
-              {busy && <p className="flex items-center gap-2 text-sm text-ink-muted"><Loader2 className="h-4 w-4 animate-spin" /> Thinking…</p>}
+              {busy && <p className={cn('flex items-center gap-2 text-sm', d ? 'cyber-muted' : 'text-ink-muted')}><Loader2 className="h-4 w-4 animate-spin" /> Thinking…</p>}
               <div ref={endRef} />
             </div>
           )}
 
-          {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+          {error && <p role="alert" className={cn('text-sm', d ? 'text-[#ff9b9b]' : 'text-danger')}>{error}</p>}
 
           {!unavailable && (
             <form
@@ -156,15 +157,15 @@ export function CyberTutor({ slug, title }: { slug?: string; title?: string }) {
                 onChange={(e) => setInput(e.target.value)}
                 maxLength={2000}
                 placeholder="Ask a question…"
-                className="flex-1 h-11 rounded-xl border border-line-warm bg-white px-3 text-sm"
+                className={cn('flex-1 h-11 rounded-xl px-3 text-sm', d ? 'bg-white/[0.07] border border-white/15 text-white placeholder:text-white/40' : 'border border-line-warm bg-white')}
                 autoComplete="off"
               />
-              <button type="submit" disabled={busy || !input.trim()} className="btn-grad text-white rounded-xl px-4 h-11 text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-60">
+              <button type="submit" disabled={busy || !input.trim()} className={cn('rounded-xl px-4 h-11 text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-60', d ? 'arena-btn-gold' : 'btn-grad text-white')}>
                 <Send className="h-4 w-4" aria-hidden /> Ask
               </button>
             </form>
           )}
-          <p className="text-[0.7rem] text-ink-faint">AI can make mistakes. Check important facts against the module and its sources. Never share passwords or card details.</p>
+          <p className={cn('text-[0.7rem]', d ? 'cyber-faint' : 'text-ink-faint')}>AI can make mistakes. Check important facts against the module and its sources. Never share passwords or card details.</p>
         </div>
       )}
     </section>
